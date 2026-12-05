@@ -1,1 +1,3415 @@
-Hello NYPO
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Board Examination Countdown</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+<style>
+/* ════════════════════════════════════════
+   DESIGN TOKENS — Light-blue neon theme
+════════════════════════════════════════ */
+:root {
+  /* backgrounds */
+  --bg:         #e8f4fd;
+  --bg2:        #ddeefa;
+  --surface:    #ffffff;
+  --surface2:   #f0f8ff;
+  --surface3:   #e1f1fc;
+
+  /* neon accent */
+  --neon:          #0ea5e9;
+  --neon-dark:     #0284c7;
+  --neon-bright:   #38bdf8;
+  --neon-pale:     #bae6fd;
+  --neon-glow:     rgba(14,165,233,.35);
+  --neon-glow-sm:  rgba(14,165,233,.2);
+
+  /* dark navy text */
+  --text:        #0c1a2e;
+  --text-muted:  #3d6080;
+  --text-dim:    #6b90aa;
+
+  /* borders */
+  --border:      #bdd9f0;
+  --border-neon: rgba(14,165,233,.5);
+
+  /* semantics */
+  --green:   #16a34a;
+  --amber:   #d97706;
+  --red:     #dc2626;
+  --purple:  #7c3aed;
+  --teal:    #0891b2;
+
+  --radius:    14px;
+  --radius-sm: 9px;
+  --radius-lg: 20px;
+
+  /* neon shadows */
+  --shadow-card: 0 2px 16px rgba(14,165,233,.12), 0 1px 4px rgba(0,0,0,.06);
+  --shadow-neon: 0 0 16px var(--neon-glow), 0 0 4px var(--neon-glow-sm);
+  --shadow-neon-lg: 0 0 32px var(--neon-glow), 0 0 8px var(--neon-glow);
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  line-height: 1.55;
+}
+
+::-webkit-scrollbar { width: 7px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--neon-pale); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--neon); }
+
+/* ════════════════════════════════════════
+   HERO HEADER BANNER (photo bg)
+════════════════════════════════════════ */
+.site-banner {
+  position: relative;
+  overflow: hidden;
+  min-height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 32px 22px;
+  gap: 16px;
+}
+
+/* Inline SVG / CSS art of a study desk — no external image needed */
+.site-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* layered gradients to fake a soft photo effect */
+  background:
+    radial-gradient(ellipse 60% 80% at 80% 60%, rgba(186,230,253,.55) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 70% at 10% 80%, rgba(125,211,252,.35) 0%, transparent 65%),
+    linear-gradient(145deg, #bfdbfe 0%, #bae6fd 35%, #e0f2fe 65%, #f0f9ff 100%);
+  z-index: 0;
+}
+
+/* Decorative book / desk illustrations drawn in pure CSS */
+.banner-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Stack of books on the right */
+.banner-art::before {
+  content: '📚';
+  position: absolute;
+  right: 180px; bottom: -4px;
+  font-size: 7rem;
+  opacity: .18;
+  filter: blur(1px);
+  transform: rotate(-8deg);
+}
+
+.banner-art::after {
+  content: '🖊️';
+  position: absolute;
+  right: 80px; bottom: 10px;
+  font-size: 5rem;
+  opacity: .15;
+  filter: blur(1px);
+  transform: rotate(20deg);
+}
+
+/* extra decorative emojis via child spans injected by JS */
+.banner-deco {
+  position: absolute;
+  pointer-events: none;
+  opacity: .13;
+  filter: blur(.8px);
+}
+
+/* glass pill that sits over the photo */
+.banner-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.banner-icon {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--neon), var(--neon-dark));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  box-shadow: var(--shadow-neon);
+  flex-shrink: 0;
+}
+
+.banner-title h1 {
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.banner-title p {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--neon-dark);
+  margin-top: 2px;
+  letter-spacing: .04em;
+}
+
+/* ── Sticky nav bar ── */
+.app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255,255,255,.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1.5px solid var(--border-neon);
+  box-shadow: 0 2px 16px rgba(14,165,233,.1);
+  padding: 10px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+
+.nav-tab {
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: .82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+
+.nav-tab.active {
+  background: var(--neon);
+  color: #fff;
+  box-shadow: var(--shadow-neon);
+}
+
+.nav-tab:not(.active):hover {
+  background: var(--neon-pale);
+  color: var(--neon-dark);
+}
+
+/* ── Main layout ── */
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 90px;
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── Section header ── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -.01em;
+}
+
+.section-title .dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--neon);
+  box-shadow: 0 0 8px var(--neon-glow);
+  flex-shrink: 0;
+}
+
+/* ════════════════════════════════════════
+   BUTTONS — neon glow style
+════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: .82rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .2s;
+  letter-spacing: .01em;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--neon), var(--neon-dark));
+  color: #fff;
+  border: 1.5px solid transparent;
+  box-shadow: var(--shadow-neon);
+}
+.btn-primary:hover {
+  box-shadow: var(--shadow-neon-lg);
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, var(--neon-bright), var(--neon));
+}
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1.5px solid var(--border);
+}
+.btn-ghost:hover {
+  border-color: var(--neon);
+  color: var(--neon-dark);
+  box-shadow: 0 0 10px var(--neon-glow-sm);
+}
+
+.btn-danger {
+  background: rgba(220,38,38,.08);
+  color: var(--red);
+  border: 1.5px solid rgba(220,38,38,.2);
+}
+.btn-danger:hover {
+  background: rgba(220,38,38,.15);
+  box-shadow: 0 0 10px rgba(220,38,38,.2);
+}
+
+.btn-sm   { padding: 5px 11px; font-size: .74rem; }
+.btn-icon { padding: 6px 9px; }
+
+/* ════════════════════════════════════════
+   HERO COUNTDOWN SECTION
+════════════════════════════════════════ */
+.hero {
+  background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 50%, #e0f2fe 100%);
+  border: 2px solid var(--border-neon);
+  border-radius: var(--radius-lg);
+  padding: 36px 28px 32px;
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-neon), var(--shadow-card);
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(14,165,233,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--neon);
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.hero-subject {
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 4px;
+  letter-spacing: -.02em;
+}
+
+.hero-date {
+  font-size: .84rem;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+  font-weight: 500;
+}
+
+.countdown-grid {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.countdown-unit {
+  background: linear-gradient(145deg, #ffffff, #f0f9ff);
+  border: 2px solid var(--neon-pale);
+  border-radius: var(--radius);
+  padding: 18px 22px 14px;
+  min-width: 90px;
+  box-shadow: var(--shadow-neon);
+  transition: box-shadow .3s, transform .3s;
+}
+
+.countdown-unit:hover {
+  box-shadow: var(--shadow-neon-lg);
+  transform: translateY(-2px);
+}
+
+.countdown-num {
+  font-size: 3.2rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--neon-dark);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+  text-shadow: 0 0 20px var(--neon-glow);
+}
+
+.countdown-num.accent {
+  color: var(--neon);
+  text-shadow: 0 0 24px var(--neon-glow), 0 0 8px var(--neon-glow-sm);
+}
+
+.countdown-lbl {
+  font-size: .6rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--text-dim);
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.hero-empty {
+  padding: 32px;
+  color: var(--text-muted);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* ════════════════════════════════════════
+   TODAY PLAN
+════════════════════════════════════════ */
+.today-plan {
+  background: #fff;
+  border: 2px solid var(--neon-pale);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 26px;
+  box-shadow: var(--shadow-card), 0 0 20px rgba(14,165,233,.08);
+}
+
+.today-plan-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.today-icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--neon), var(--neon-dark));
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: var(--shadow-neon);
+  flex-shrink: 0;
+}
+
+.today-plan-header h3 { font-size: 1.05rem; font-weight: 800; color: var(--text); letter-spacing: -.01em; }
+.today-plan-header p  { font-size: .78rem; color: var(--text-muted); margin-top: 1px; font-weight: 500; }
+
+.today-subjects { display: flex; flex-direction: column; gap: 10px; }
+
+.today-row {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  transition: all .2s;
+}
+
+.today-row:hover {
+  border-color: var(--neon);
+  box-shadow: 0 0 14px var(--neon-glow-sm);
+  transform: translateY(-1px);
+}
+
+.today-row-title {
+  font-weight: 700;
+  font-size: .92rem;
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+}
+
+.today-row-sub {
+  font-size: .76rem;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.chapter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.chapter-pill {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: .73rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(14,165,233,.1), rgba(14,165,233,.06));
+  border: 1.5px solid var(--neon-pale);
+  color: var(--neon-dark);
+  box-shadow: 0 0 8px rgba(14,165,233,.1);
+}
+
+.today-empty {
+  text-align: center;
+  padding: 28px;
+  color: var(--text-muted);
+  font-size: .88rem;
+  font-weight: 500;
+}
+
+/* ════════════════════════════════════════
+   BADGES
+════════════════════════════════════════ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: .68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-red    { background: rgba(220,38,38,.1);   color: var(--red);    border: 1px solid rgba(220,38,38,.2); }
+.badge-amber  { background: rgba(217,119,6,.1);   color: var(--amber);  border: 1px solid rgba(217,119,6,.2); }
+.badge-green  { background: rgba(22,163,74,.1);   color: var(--green);  border: 1px solid rgba(22,163,74,.2); }
+.badge-blue   { background: rgba(14,165,233,.1);  color: var(--neon);   border: 1px solid rgba(14,165,233,.25); }
+.badge-purple { background: rgba(124,58,237,.1);  color: var(--purple); border: 1px solid rgba(124,58,237,.2); }
+.badge-teal   { background: rgba(8,145,178,.1);   color: var(--teal);   border: 1px solid rgba(8,145,178,.2); }
+
+/* ════════════════════════════════════════
+   EXAM CARDS
+════════════════════════════════════════ */
+.exam-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-card);
+  transition: all .22s;
+}
+
+.exam-card:hover {
+  border-color: var(--neon);
+  box-shadow: var(--shadow-neon), var(--shadow-card);
+  transform: translateY(-2px);
+}
+
+.exam-color-bar {
+  width: 5px; height: 58px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(0,0,0,.2);
+}
+
+.exam-info  { flex: 1; min-width: 150px; }
+
+.exam-subject {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+  letter-spacing: -.01em;
+}
+
+.exam-meta {
+  font-size: .76rem;
+  color: var(--text-muted);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 500;
+}
+
+.exam-meta span { display: flex; align-items: center; gap: 3px; }
+
+.exam-cd { text-align: right; flex-shrink: 0; }
+
+.exam-days-big {
+  font-size: 2.4rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--neon);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 16px var(--neon-glow);
+  letter-spacing: -.03em;
+}
+
+.exam-days-lbl { font-size: .6rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+.exam-hms      { font-size: .76rem; color: var(--text-muted); font-variant-numeric: tabular-nums; margin-top: 2px; font-weight: 600; }
+
+/* ════════════════════════════════════════
+   TIMELINE
+════════════════════════════════════════ */
+.timeline { position: relative; padding-left: 32px; }
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 11px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--neon-pale), transparent);
+}
+
+.tl-item { position: relative; margin-bottom: 14px; }
+
+.tl-dot {
+  position: absolute;
+  left: -25px; top: 17px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 8px var(--neon-glow);
+}
+
+.tl-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-card);
+  transition: all .2s;
+}
+
+.tl-card:hover {
+  border-color: var(--neon);
+  box-shadow: 0 0 14px var(--neon-glow-sm), var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.tl-name { font-weight: 700; color: var(--text); font-size: .92rem; }
+.tl-date { font-size: .76rem; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
+
+.tl-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.tl-days { font-size: .76rem; white-space: nowrap; font-weight: 700; }
+
+/* ════════════════════════════════════════
+   SUBJECT / PREP CARDS
+════════════════════════════════════════ */
+.subject-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: all .22s;
+}
+
+.subject-card:hover {
+  border-color: var(--neon);
+  box-shadow: var(--shadow-neon), var(--shadow-card);
+}
+
+.subject-header {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  flex-wrap: wrap;
+}
+
+.sh-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.subject-name {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text);
+  margin-bottom: 2px;
+  letter-spacing: -.01em;
+}
+
+.subject-count { font-size: .7rem; color: var(--text-dim); font-weight: 600; }
+
+.prog-wrap { flex: 1; max-width: 180px; }
+
+.prog-bg {
+  background: var(--surface3);
+  border-radius: 20px;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.prog-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--neon), var(--neon-bright));
+  box-shadow: 0 0 8px var(--neon-glow);
+  transition: width .4s ease;
+}
+
+.prog-pct { font-size: .68rem; color: var(--neon-dark); margin-top: 3px; text-align: right; font-weight: 700; }
+
+.sh-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.expand-icon { color: var(--text-dim); font-size: .85rem; transition: transform .2s; }
+.subject-card.open .expand-icon { transform: rotate(180deg); }
+
+.subject-body {
+  display: none;
+  border-top: 1.5px solid var(--border);
+  padding: 16px 22px 20px;
+  background: var(--surface2);
+}
+.subject-card.open .subject-body { display: block; }
+
+.chap-list { list-style: none; }
+
+.chap-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.chap-item:last-child { border-bottom: none; }
+
+.chap-check {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all .15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.chap-check:hover { border-color: var(--neon); box-shadow: 0 0 8px var(--neon-glow-sm); }
+.chap-check.done  { background: var(--green); border-color: var(--green); box-shadow: 0 0 8px rgba(22,163,74,.35); }
+.chap-check.done::after { content: '✓'; color: #fff; font-size: .68rem; font-weight: 800; }
+
+.chap-name { flex: 1; font-size: .88rem; color: var(--text); min-width: 100px; font-weight: 500; }
+.chap-name.done-text { text-decoration: line-through; color: var(--text-dim); }
+
+.chap-target { font-size: .7rem; color: var(--text-dim); white-space: nowrap; font-weight: 600; }
+
+/* ════════════════════════════════════════
+   EMPTY STATE
+════════════════════════════════════════ */
+.empty-state {
+  text-align: center;
+  padding: 56px 24px;
+  color: var(--text-muted);
+}
+.empty-state .ei { font-size: 3.2rem; margin-bottom: 14px; }
+.empty-state h3  { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 7px; }
+.empty-state p   { font-size: .84rem; font-weight: 500; }
+
+/* ════════════════════════════════════════
+   MODALS
+════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,30,60,.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px;
+  overflow-y: auto;
+}
+.modal-overlay.hidden { display: none; }
+
+.modal {
+  background: var(--surface);
+  border: 2px solid var(--neon-pale);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 100%;
+  max-width: 490px;
+  box-shadow: var(--shadow-neon), 0 20px 60px rgba(10,30,60,.2);
+  animation: slideUp .22s cubic-bezier(.22,.68,0,1.2);
+}
+
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(22px) scale(.98); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+
+.modal-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  letter-spacing: -.01em;
+}
+
+.modal-close {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  line-height: 1;
+  transition: all .15s;
+}
+.modal-close:hover { border-color: var(--neon); color: var(--neon-dark); box-shadow: 0 0 8px var(--neon-glow-sm); }
+
+/* ── Forms ── */
+.fg { margin-bottom: 16px; }
+
+.fg label {
+  display: block;
+  font-size: .73rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 7px;
+}
+
+.fc {
+  width: 100%;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: .88rem;
+  outline: none;
+  transition: all .2s;
+  font-family: inherit;
+  font-weight: 500;
+}
+.fc:focus { border-color: var(--neon); box-shadow: 0 0 10px var(--neon-glow-sm); }
+.fc option { background: #fff; color: var(--text); }
+
+.form-row { display: flex; gap: 12px; }
+.form-row .fg { flex: 1; }
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+
+/* ── Chips ── */
+.chip-group { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+
+.chip {
+  padding: 6px 13px;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all .15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+}
+.chip:hover  { border-color: var(--neon); color: var(--neon-dark); background: rgba(14,165,233,.06); }
+.chip.active { background: var(--neon); border-color: var(--neon); color: #fff; box-shadow: var(--shadow-neon); }
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+.toast-box {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  color: var(--text);
+  font-size: .84rem;
+  font-weight: 600;
+  box-shadow: 0 4px 20px rgba(14,165,233,.15);
+  animation: toastIn .2s ease;
+  max-width: 290px;
+}
+.toast.err  { border-left-color: var(--red); }
+.toast.info { border-left-color: var(--neon); }
+
+@keyframes toastIn {
+  from { opacity:0; transform: translateX(18px); }
+  to   { opacity:1; transform: translateX(0); }
+}
+
+/* ── hidden utility ── */
+.hidden { display: none !important; }
+
+/* ════════════════════════════════════════
+   EXAMS FOR PREPARATION — section styles
+════════════════════════════════════════ */
+
+/* Exam selector pill row */
+.ep-selector {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.ep-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 24px;
+  border-radius: 50px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: .88rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .22s;
+  box-shadow: var(--shadow-card);
+  letter-spacing: .01em;
+}
+
+.ep-btn:hover {
+  border-color: var(--neon);
+  color: var(--neon-dark);
+  box-shadow: 0 0 14px var(--neon-glow-sm);
+  transform: translateY(-1px);
+}
+
+.ep-btn.active {
+  background: linear-gradient(135deg, var(--neon), var(--neon-dark));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: var(--shadow-neon-lg);
+  transform: translateY(-2px);
+}
+
+.ep-btn .ep-icon {
+  font-size: 1.1rem;
+}
+
+/* Each exam panel (hidden by default) */
+.ep-panel { display: none; }
+.ep-panel.active { display: block; }
+
+/* Hero countdown for prep exams */
+.ep-hero {
+  background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 50%, #e0f2fe 100%);
+  border: 2px solid var(--border-neon);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px 28px;
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-neon), var(--shadow-card);
+}
+
+.ep-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(14,165,233,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.ep-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.ep-hero-name {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -.03em;
+  margin-bottom: 4px;
+}
+
+.ep-hero-sub {
+  font-size: .84rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.ep-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+.ep-date-input {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 14px;
+  color: var(--text);
+  font-size: .84rem;
+  font-family: inherit;
+  font-weight: 600;
+  outline: none;
+  transition: all .2s;
+  cursor: pointer;
+}
+
+.ep-date-input:focus { border-color: var(--neon); box-shadow: 0 0 10px var(--neon-glow-sm); }
+
+.ep-countdown-label {
+  font-size: .68rem;
+  font-weight: 700;
+  color: var(--neon);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: 14px;
+}
+
+/* Syllabus accordion */
+.syll-wrap { margin-top: 8px; }
+
+.syll-subject {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.syll-subject:hover {
+  border-color: var(--neon);
+  box-shadow: var(--shadow-neon), var(--shadow-card);
+}
+
+.syll-subject-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  cursor: pointer;
+  gap: 10px;
+}
+
+.syll-subject-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -.01em;
+}
+
+.syll-icon {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.syll-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.syll-count {
+  font-size: .72rem;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.syll-chevron {
+  color: var(--text-dim);
+  font-size: .82rem;
+  transition: transform .22s;
+  flex-shrink: 0;
+}
+
+.syll-subject.open .syll-chevron { transform: rotate(180deg); }
+
+.syll-body {
+  display: none;
+  border-top: 1.5px solid var(--border);
+  background: var(--surface2);
+  padding: 14px 20px 16px;
+}
+
+.syll-subject.open .syll-body { display: block; }
+
+.syll-topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.syll-topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(14,165,233,.09), rgba(14,165,233,.04));
+  border: 1.5px solid var(--neon-pale);
+  color: var(--neon-dark);
+  transition: all .15s;
+}
+
+.syll-topic:hover {
+  background: rgba(14,165,233,.16);
+  box-shadow: 0 0 8px var(--neon-glow-sm);
+  transform: translateY(-1px);
+}
+
+.syll-topic::before {
+  content: '•';
+  color: var(--neon);
+  font-size: .6rem;
+}
+
+/* Study plan for prep exams */
+.ep-plan {
+  background: #fff;
+  border: 2px solid var(--neon-pale);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.ep-plan-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ep-plan-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--neon), var(--neon-dark));
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: var(--shadow-neon);
+  flex-shrink: 0;
+}
+
+.ep-plan-header h3 { font-size: .98rem; font-weight: 800; color: var(--text); }
+.ep-plan-header p  { font-size: .76rem; color: var(--text-muted); font-weight: 500; margin-top: 1px; }
+
+/* ════════════════════════════════════════
+   MOCK TESTS
+════════════════════════════════════════ */
+
+/* stats row */
+.mock-stats-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.mock-stat-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  flex: 1;
+  min-width: 110px;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  transition: all .2s;
+}
+
+.mock-stat-card:hover {
+  border-color: var(--neon);
+  box-shadow: var(--shadow-neon), var(--shadow-card);
+}
+
+.mock-stat-num {
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--neon);
+  text-shadow: 0 0 16px var(--neon-glow);
+  line-height: 1;
+  letter-spacing: -.03em;
+}
+
+.mock-stat-lbl {
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-top: 4px;
+}
+
+/* test card list */
+.mock-test-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mock-test-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-card);
+  transition: all .22s;
+}
+
+.mock-test-card:hover {
+  border-color: var(--neon);
+  box-shadow: var(--shadow-neon), var(--shadow-card);
+  transform: translateY(-2px);
+}
+
+.mock-test-icon {
+  width: 48px; height: 48px;
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.mock-test-info { flex: 1; min-width: 150px; }
+
+.mock-test-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 3px;
+  letter-spacing: -.01em;
+}
+
+.mock-test-meta {
+  font-size: .76rem;
+  color: var(--text-muted);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 500;
+}
+
+.mock-test-meta span { display: flex; align-items: center; gap: 3px; }
+
+.mock-test-score {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.mock-score-num {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--neon);
+  text-shadow: 0 0 12px var(--neon-glow);
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+
+.mock-score-lbl {
+  font-size: .64rem;
+  color: var(--text-dim);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.mock-test-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+/* ── Full-screen test attempt ── */
+.mock-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mock-screen.hidden { display: none; }
+
+.mock-topbar {
+  background: #fff;
+  border-bottom: 2px solid var(--border-neon);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 12px rgba(14,165,233,.1);
+  flex-shrink: 0;
+}
+
+.mock-topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.mock-exam-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.mock-exam-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -.01em;
+}
+
+.mock-topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.mock-timer-box {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--neon-dark);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  box-shadow: 0 0 8px var(--neon-glow-sm);
+}
+
+.mock-timer-icon { font-size: 1rem; }
+.mock-timer-box.urgent { border-color: var(--red); color: var(--red); box-shadow: 0 0 10px rgba(220,38,38,.25); animation: pulse .8s infinite alternate; }
+
+@keyframes pulse { from { opacity:1; } to { opacity:.6; } }
+
+/* question + nav layout */
+.mock-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  gap: 0;
+}
+
+.mock-q-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px;
+}
+
+.mock-nav-panel {
+  width: 230px;
+  flex-shrink: 0;
+  background: #fff;
+  border-left: 1.5px solid var(--border);
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* question card */
+.mock-q-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.mock-q-num {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--neon);
+  margin-bottom: 8px;
+}
+
+.mock-q-text {
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.mock-options { display: flex; flex-direction: column; gap: 8px; }
+
+.mock-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all .15s;
+  font-size: .88rem;
+  font-weight: 500;
+  color: var(--text);
+  text-align: left;
+}
+
+.mock-option:hover { border-color: var(--neon); background: rgba(14,165,233,.06); }
+
+.mock-option.selected {
+  border-color: var(--neon);
+  background: rgba(14,165,233,.1);
+  color: var(--neon-dark);
+  font-weight: 700;
+  box-shadow: 0 0 8px var(--neon-glow-sm);
+}
+
+.mock-option.correct   { border-color: var(--green); background: rgba(22,163,74,.1);  color: var(--green); font-weight: 700; }
+.mock-option.incorrect { border-color: var(--red);   background: rgba(220,38,38,.08); color: var(--red);   font-weight: 700; }
+
+.mock-opt-letter {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .75rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+
+.mock-option.selected   .mock-opt-letter { background: var(--neon);  color: #fff; }
+.mock-option.correct    .mock-opt-letter { background: var(--green); color: #fff; }
+.mock-option.incorrect  .mock-opt-letter { background: var(--red);   color: #fff; }
+
+/* navigator grid */
+.mock-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mock-leg-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .72rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.mock-q-dot {
+  width: 12px; height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.dot-answered   { background: var(--green); }
+.dot-skipped    { background: var(--amber); }
+.dot-unattempted { background: var(--border); }
+
+.mock-q-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.mock-q-nav-btn {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all .15s;
+  display: flex; align-items: center; justify-content: center;
+  font-family: inherit;
+}
+
+.mock-q-nav-btn:hover      { border-color: var(--neon); color: var(--neon-dark); }
+.mock-q-nav-btn.nav-done   { background: var(--green);  border-color: var(--green); color: #fff; }
+.mock-q-nav-btn.nav-skip   { background: var(--amber);  border-color: var(--amber); color: #fff; }
+.mock-q-nav-btn.nav-active { border-color: var(--neon); box-shadow: 0 0 8px var(--neon-glow); color: var(--neon-dark); font-weight: 900; }
+
+/* ── Results screen ── */
+.result-screen {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,30,60,.55);
+  backdrop-filter: blur(10px);
+  z-index: 400;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 16px 60px;
+  overflow-y: auto;
+}
+
+.result-screen.hidden { display: none; }
+
+.result-card {
+  background: var(--surface);
+  border: 2px solid var(--neon-pale);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  width: 100%;
+  max-width: 680px;
+  box-shadow: var(--shadow-neon-lg), 0 24px 60px rgba(10,30,60,.2);
+  animation: slideUp .25s cubic-bezier(.22,.68,0,1.2);
+}
+
+.result-top {
+  text-align: center;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1.5px solid var(--border);
+}
+
+.result-score-big {
+  font-size: 4rem;
+  font-weight: 900;
+  letter-spacing: -.04em;
+  line-height: 1;
+  color: var(--neon);
+  text-shadow: 0 0 32px var(--neon-glow);
+}
+
+.result-score-label {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.result-pct-bar {
+  margin: 16px auto 0;
+  max-width: 300px;
+}
+
+.result-breakdown {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.rb-card {
+  flex: 1;
+  min-width: 100px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  text-align: center;
+}
+
+.rb-num { font-size: 1.5rem; font-weight: 900; line-height: 1; }
+.rb-lbl { font-size: .68rem; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: .08em; margin-top: 3px; }
+
+.result-review-title {
+  font-size: .92rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rr-item {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  font-size: .85rem;
+}
+
+.rr-q {
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
+
+.rr-your {
+  font-size: .78rem;
+  color: var(--red);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.rr-correct {
+  font-size: .78rem;
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* ── Responsive mock ── */
+@media (max-width: 640px) {
+  .mock-body    { flex-direction: column; }
+  .mock-nav-panel { width: 100%; border-left: none; border-top: 1.5px solid var(--border); max-height: 180px; }
+  .mock-q-panel { padding: 14px 12px; }
+  .mock-topbar  { padding: 10px 12px; }
+  .result-card  { padding: 20px; }
+  .result-score-big { font-size: 3rem; }
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .site-banner { min-height: 130px; padding: 20px 16px 16px; }
+  .banner-title h1 { font-size: 1.1rem; }
+  .app-nav { padding: 10px 12px; }
+  .nav-tabs { width: 100%; justify-content: space-between; }
+  .nav-tab  { flex: 1; text-align: center; padding: 7px 2px; font-size: .72rem; }
+  .main { padding: 18px 12px 80px; }
+  .countdown-num { font-size: 2.3rem; }
+  .countdown-unit { padding: 14px 16px 10px; min-width: 72px; }
+  .exam-card  { flex-direction: column; gap: 10px; }
+  .exam-cd    { text-align: left; }
+  .sh-left    { flex-wrap: wrap; }
+  .prog-wrap  { max-width: 100%; width: 100%; }
+  .form-row   { flex-direction: column; }
+  .modal      { padding: 20px; }
+  .hero { padding: 24px 16px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     SITE BANNER (photo-style header)
+══════════════════════════════════════ -->
+<div class="site-banner">
+  <!-- decorative art layer -->
+  <div class="banner-art"></div>
+  <!-- extra floating deco -->
+  <span class="banner-deco" style="font-size:9rem;right:60px;top:-20px;transform:rotate(12deg)">📖</span>
+  <span class="banner-deco" style="font-size:5rem;right:260px;bottom:-8px;transform:rotate(-6deg)">✏️</span>
+  <span class="banner-deco" style="font-size:4rem;left:40px;bottom:-10px;transform:rotate(8deg);opacity:.08">🎓</span>
+  <span class="banner-deco" style="font-size:3rem;left:50%;top:10px;transform:rotate(-10deg);opacity:.09">⏰</span>
+
+  <div class="banner-content">
+    <div class="banner-icon">📚</div>
+    <div class="banner-title">
+      <h1>Board Exam Countdown</h1>
+      <p>CBSE CLASS 12 · 2025</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STICKY NAV ══ -->
+<div class="app-nav">
+  <nav class="nav-tabs">
+    <button class="nav-tab active"  onclick="switchView('today')">🏠 Today</button>
+    <button class="nav-tab"         onclick="switchView('exams')">📅 Exams</button>
+    <button class="nav-tab"         onclick="switchView('dates')">🗓 Dates</button>
+    <button class="nav-tab"         onclick="switchView('prep')">📖 Prep</button>
+    <button class="nav-tab"         onclick="switchView('ep')">🎯 Prep Exams</button>
+    <button class="nav-tab"         onclick="switchView('mock')">📝 Mock Tests</button>
+  </nav>
+</div>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+  <!-- TODAY -->
+  <section id="view-today" class="view active">
+    <div class="hero" id="hero"></div>
+
+    <div class="today-plan">
+      <div class="today-plan-header">
+        <div class="today-icon">🎯</div>
+        <div>
+          <h3>Today's Study Plan</h3>
+          <p id="today-date"></p>
+        </div>
+      </div>
+      <div id="today-body" class="today-subjects"></div>
+    </div>
+
+    <div class="section-header">
+      <span class="section-title"><span class="dot"></span> All Exam Countdowns</span>
+    </div>
+    <div id="strip"></div>
+  </section>
+
+  <!-- EXAMS -->
+  <section id="view-exams" class="view">
+    <div class="section-header">
+      <span class="section-title"><span class="dot"></span> My Exams</span>
+      <button class="btn btn-primary" onclick="openExamModal()">＋ Add Exam</button>
+    </div>
+    <div id="exam-list"></div>
+  </section>
+
+  <!-- DATES -->
+  <section id="view-dates" class="view">
+    <div class="section-header">
+      <span class="section-title"><span class="dot"></span> Important Dates</span>
+      <button class="btn btn-primary" onclick="openDateModal()">＋ Add Date</button>
+    </div>
+    <div id="date-list"></div>
+  </section>
+
+  <!-- PREP -->
+  <section id="view-prep" class="view">
+    <div class="section-header">
+      <span class="section-title"><span class="dot"></span> Preparation by Subject</span>
+      <button class="btn btn-primary" onclick="openSubjectModal()">＋ Add Subject</button>
+    </div>
+    <div id="subj-list"></div>
+  </section>
+
+  <!-- EXAMS FOR PREPARATION -->
+  <section id="view-ep" class="view">
+    <div class="section-header">
+      <span class="section-title"><span class="dot"></span> Exams for Preparation</span>
+    </div>
+
+    <!-- 3-button selector -->
+    <div class="ep-selector">
+      <button class="ep-btn active" data-ep="jee" onclick="switchEP(this,'jee')">
+        <span class="ep-icon">🏆</span> JEE Main
+      </button>
+      <button class="ep-btn" data-ep="mht" onclick="switchEP(this,'mht')">
+        <span class="ep-icon">📐</span> MHT-CET
+      </button>
+      <button class="ep-btn" data-ep="hsc" onclick="switchEP(this,'hsc')">
+        <span class="ep-icon">🎓</span> HSC Board
+      </button>
+    </div>
+
+    <!-- JEE PANEL -->
+    <div class="ep-panel active" id="ep-jee">
+      <!-- hero countdown -->
+      <div class="ep-hero">
+        <div class="ep-hero-badge badge badge-purple">🏆 JEE Main</div>
+        <div class="ep-hero-name">JEE Main</div>
+        <div class="ep-hero-sub">Joint Entrance Examination — Engineering</div>
+        <div class="ep-date-row">
+          <span style="font-size:.8rem;font-weight:600;color:var(--text-muted)">Set exam date:</span>
+          <input type="date" class="ep-date-input" id="jee-date" onchange="refreshEPCountdown('jee')" />
+        </div>
+        <div class="ep-countdown-label">⏰ Countdown to JEE Main</div>
+        <div class="countdown-grid" id="jee-cd">
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num accent" id="jee-d">—</div><div class="countdown-lbl">Days</div></div>
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num" id="jee-h">—</div><div class="countdown-lbl">Hours</div></div>
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num" id="jee-m">—</div><div class="countdown-lbl">Mins</div></div>
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num" id="jee-s">—</div><div class="countdown-lbl">Secs</div></div>
+        </div>
+      </div>
+
+      <!-- study plan pills -->
+      <div class="ep-plan" id="jee-plan-box">
+        <div class="ep-plan-header">
+          <div class="ep-plan-icon">📋</div>
+          <div>
+            <h3>JEE Main — Quick Study Plan</h3>
+            <p id="jee-plan-line">Set the exam date above to generate a plan.</p>
+          </div>
+        </div>
+        <div class="chapter-pills" id="jee-plan-pills"></div>
+      </div>
+
+      <!-- syllabus accordion -->
+      <div class="section-header" style="margin-top:4px">
+        <span class="section-title"><span class="dot"></span> JEE Main Syllabus</span>
+        <span style="font-size:.76rem;color:var(--text-dim);font-weight:600">Click a subject to expand</span>
+      </div>
+      <div class="syll-wrap" id="syll-jee"></div>
+    </div>
+
+    <!-- MHT-CET PANEL -->
+    <div class="ep-panel" id="ep-mht">
+      <div class="ep-hero">
+        <div class="ep-hero-badge badge badge-green">📐 MHT-CET</div>
+        <div class="ep-hero-name">MHT-CET</div>
+        <div class="ep-hero-sub">Maharashtra Common Entrance Test</div>
+        <div class="ep-date-row">
+          <span style="font-size:.8rem;font-weight:600;color:var(--text-muted)">Set exam date:</span>
+          <input type="date" class="ep-date-input" id="mht-date" onchange="refreshEPCountdown('mht')" />
+        </div>
+        <div class="ep-countdown-label">⏰ Countdown to MHT-CET</div>
+        <div class="countdown-grid" id="mht-cd">
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num accent" id="mht-d">—</div><div class="countdown-lbl">Days</div></div>
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num" id="mht-h">—</div><div class="countdown-lbl">Hours</div></div>
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num" id="mht-m">—</div><div class="countdown-lbl">Mins</div></div>
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num" id="mht-s">—</div><div class="countdown-lbl">Secs</div></div>
+        </div>
+      </div>
+
+      <div class="ep-plan" id="mht-plan-box">
+        <div class="ep-plan-header">
+          <div class="ep-plan-icon">📋</div>
+          <div>
+            <h3>MHT-CET — Quick Study Plan</h3>
+            <p id="mht-plan-line">Set the exam date above to generate a plan.</p>
+          </div>
+        </div>
+        <div class="chapter-pills" id="mht-plan-pills"></div>
+      </div>
+
+      <div class="section-header" style="margin-top:4px">
+        <span class="section-title"><span class="dot"></span> MHT-CET Syllabus</span>
+        <span style="font-size:.76rem;color:var(--text-dim);font-weight:600">Click a subject to expand</span>
+      </div>
+      <div class="syll-wrap" id="syll-mht"></div>
+    </div>
+
+    <!-- HSC PANEL -->
+    <div class="ep-panel" id="ep-hsc">
+      <div class="ep-hero">
+        <div class="ep-hero-badge badge badge-amber">🎓 HSC Board</div>
+        <div class="ep-hero-name">HSC Board (12th Science)</div>
+        <div class="ep-hero-sub">Maharashtra State Board — Class 12 Science</div>
+        <div class="ep-date-row">
+          <span style="font-size:.8rem;font-weight:600;color:var(--text-muted)">Set exam date:</span>
+          <input type="date" class="ep-date-input" id="hsc-date" onchange="refreshEPCountdown('hsc')" />
+        </div>
+        <div class="ep-countdown-label">⏰ Countdown to HSC Board</div>
+        <div class="countdown-grid" id="hsc-cd">
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num accent" id="hsc-d">—</div><div class="countdown-lbl">Days</div></div>
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num" id="hsc-h">—</div><div class="countdown-lbl">Hours</div></div>
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num" id="hsc-m">—</div><div class="countdown-lbl">Mins</div></div>
+          <div class="countdown-unit" style="min-width:70px"><div class="countdown-num" id="hsc-s">—</div><div class="countdown-lbl">Secs</div></div>
+        </div>
+      </div>
+
+      <div class="ep-plan" id="hsc-plan-box">
+        <div class="ep-plan-header">
+          <div class="ep-plan-icon">📋</div>
+          <div>
+            <h3>HSC Board — Quick Study Plan</h3>
+            <p id="hsc-plan-line">Set the exam date above to generate a plan.</p>
+          </div>
+        </div>
+        <div class="chapter-pills" id="hsc-plan-pills"></div>
+      </div>
+
+      <div class="section-header" style="margin-top:4px">
+        <span class="section-title"><span class="dot"></span> HSC Board Syllabus</span>
+        <span style="font-size:.76rem;color:var(--text-dim);font-weight:600">Click a subject to expand</span>
+      </div>
+      <div class="syll-wrap" id="syll-hsc"></div>
+    </div>
+
+  </section>
+
+  <!-- MOCK TESTS -->
+  <section id="view-mock" class="view">
+
+    <div class="section-header">
+      <span class="section-title"><span class="dot"></span> Mock Tests</span>
+    </div>
+
+    <!-- Board selector -->
+    <div class="ep-selector">
+      <button class="ep-btn active" data-mock="mht" onclick="switchMock(this,'mht')">
+        <span class="ep-icon">📐</span> MHT-CET
+      </button>
+      <button class="ep-btn" data-mock="hsc" onclick="switchMock(this,'hsc')">
+        <span class="ep-icon">🎓</span> HSC Board
+      </button>
+    </div>
+
+    <!-- ── MHT-CET MOCK ── -->
+    <div class="mock-panel active" id="mock-mht">
+      <div class="mock-stats-row" id="mht-stats-row"></div>
+      <div class="mock-test-list" id="mht-mock-list"></div>
+    </div>
+
+    <!-- ── HSC MOCK ── -->
+    <div class="mock-panel" id="mock-hsc">
+      <div class="mock-stats-row" id="hsc-stats-row"></div>
+      <div class="mock-test-list" id="hsc-mock-list"></div>
+    </div>
+
+  </section>
+
+  <!-- ── MOCK TEST ATTEMPT SCREEN (full-page overlay) ── -->
+  <div id="mock-screen" class="mock-screen hidden">
+    <div class="mock-topbar">
+      <div class="mock-topbar-left">
+        <span class="mock-exam-badge" id="ms-badge"></span>
+        <span class="mock-exam-title" id="ms-title"></span>
+      </div>
+      <div class="mock-topbar-right">
+        <div class="mock-timer-box">
+          <span class="mock-timer-icon">⏱</span>
+          <span id="ms-timer">00:00</span>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="submitMock()">Submit Test</button>
+      </div>
+    </div>
+
+    <div class="mock-body">
+      <div class="mock-q-panel" id="ms-questions"></div>
+      <div class="mock-nav-panel">
+        <div class="mock-legend">
+          <span class="mock-leg-item"><span class="mock-q-dot dot-answered"></span> Answered</span>
+          <span class="mock-leg-item"><span class="mock-q-dot dot-skipped"></span> Skipped</span>
+          <span class="mock-leg-item"><span class="mock-q-dot dot-unattempted"></span> Not visited</span>
+        </div>
+        <div class="mock-q-grid" id="ms-q-grid"></div>
+        <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="submitMock()">Submit &amp; See Score</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESULT SCREEN ── -->
+  <div id="result-screen" class="result-screen hidden">
+    <div class="result-card">
+      <div class="result-top" id="rs-top"></div>
+      <div class="result-breakdown" id="rs-breakdown"></div>
+      <div class="result-review" id="rs-review"></div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="retryMock()">🔄 Retry Same Test</button>
+        <button class="btn btn-ghost"   onclick="closeResult()">← Back to Mock Tests</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast-box" id="toast-box"></div>
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- Exam Modal -->
+<div class="modal-overlay hidden" id="m-exam">
+<div class="modal">
+  <div class="modal-title">
+    <span>📅 Add Exam</span>
+    <button class="modal-close" onclick="closeModal('m-exam')">✕</button>
+  </div>
+
+  <div class="fg">
+    <label>Board</label>
+    <div class="chip-group" id="board-chips">
+      <div class="chip active" data-board="CBSE Class 12" onclick="pickBoard(this)">CBSE Class 12</div>
+      <div class="chip" data-board="Custom" onclick="pickBoard(this)">Custom</div>
+    </div>
+  </div>
+
+  <div class="fg" id="preset-fg">
+    <label>Subject</label>
+    <select class="fc" id="e-preset" onchange="onPresetChange()">
+      <option value="">— choose subject —</option>
+      <option>English</option>
+      <option>Physics</option>
+      <option>Chemistry</option>
+      <option>Mathematics</option>
+      <option>Biology</option>
+      <option>Computer Science</option>
+      <option>Hindi</option>
+      <option>Accountancy</option>
+      <option>Economics</option>
+      <option>Business Studies</option>
+      <option value="__c__">Custom…</option>
+    </select>
+  </div>
+
+  <div class="fg hidden" id="custom-fg">
+    <label>Custom Subject</label>
+    <input class="fc" id="e-custom" type="text" placeholder="e.g. Physical Education" />
+  </div>
+
+  <div class="form-row">
+    <div class="fg">
+      <label>Exam Date</label>
+      <input class="fc" id="e-date" type="date" />
+    </div>
+    <div class="fg">
+      <label>Start Time</label>
+      <input class="fc" id="e-time" type="time" value="10:30" />
+    </div>
+  </div>
+
+  <div class="fg">
+    <label>Duration</label>
+    <select class="fc" id="e-dur">
+      <option value="180">3 hours</option>
+      <option value="120">2 hours</option>
+      <option value="150">2.5 hours</option>
+      <option value="210">3.5 hours</option>
+    </select>
+  </div>
+
+  <div class="fg">
+    <label>Color Tag</label>
+    <div class="chip-group" id="color-chips">
+      <div class="chip active" data-color="#0ea5e9" onclick="pickColor(this)"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#0ea5e9;box-shadow:0 0 6px #0ea5e9"></span></div>
+      <div class="chip" data-color="#22c55e"  onclick="pickColor(this)"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e"></span></div>
+      <div class="chip" data-color="#f59e0b"  onclick="pickColor(this)"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#f59e0b;box-shadow:0 0 6px #f59e0b"></span></div>
+      <div class="chip" data-color="#ef4444"  onclick="pickColor(this)"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444"></span></div>
+      <div class="chip" data-color="#a855f7"  onclick="pickColor(this)"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#a855f7;box-shadow:0 0 6px #a855f7"></span></div>
+      <div class="chip" data-color="#3b82f6"  onclick="pickColor(this)"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#3b82f6;box-shadow:0 0 6px #3b82f6"></span></div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('m-exam')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveExam()">Save Exam</button>
+  </div>
+</div>
+</div>
+
+<!-- Date Modal -->
+<div class="modal-overlay hidden" id="m-date">
+<div class="modal">
+  <div class="modal-title">
+    <span>🗓️ Add Important Date</span>
+    <button class="modal-close" onclick="closeModal('m-date')">✕</button>
+  </div>
+
+  <div class="fg">
+    <label>Event Name</label>
+    <input class="fc" id="d-name" type="text" placeholder="e.g. Physics Practical" />
+  </div>
+
+  <div class="form-row">
+    <div class="fg">
+      <label>Date</label>
+      <input class="fc" id="d-date" type="date" />
+    </div>
+    <div class="fg">
+      <label>Type</label>
+      <select class="fc" id="d-type">
+        <option>Practicals</option>
+        <option>Admit Card Release</option>
+        <option>Pre-Boards</option>
+        <option>Result Day</option>
+        <option>Holiday</option>
+        <option>Other</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="fg">
+    <label>Notes (optional)</label>
+    <input class="fc" id="d-notes" type="text" placeholder="Any extra detail…" />
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('m-date')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveDate()">Save Date</button>
+  </div>
+</div>
+</div>
+
+<!-- Subject Modal -->
+<div class="modal-overlay hidden" id="m-subject">
+<div class="modal">
+  <div class="modal-title">
+    <span>📖 Add Subject</span>
+    <button class="modal-close" onclick="closeModal('m-subject')">✕</button>
+  </div>
+
+  <div class="fg">
+    <label>Subject Name</label>
+    <input class="fc" id="s-name" type="text" placeholder="e.g. Physics" />
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('m-subject')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveSubject()">Add Subject</button>
+  </div>
+</div>
+</div>
+
+<!-- Chapter Modal -->
+<div class="modal-overlay hidden" id="m-chapter">
+<div class="modal">
+  <div class="modal-title">
+    <span>📝 Add Chapter / Topic</span>
+    <button class="modal-close" onclick="closeModal('m-chapter')">✕</button>
+  </div>
+  <input type="hidden" id="c-sid" />
+
+  <div class="fg">
+    <label>Chapter / Topic</label>
+    <input class="fc" id="c-name" type="text" placeholder="e.g. Electrostatics" />
+  </div>
+
+  <div class="fg">
+    <label>Target Date</label>
+    <input class="fc" id="c-target" type="date" />
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-ghost" onclick="closeModal('m-chapter')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveChapter()">Add Chapter</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT — all logic unchanged
+══════════════════════════════════════ -->
+<script>
+/* ══════════════════════════════════════
+   DATA LAYER
+══════════════════════════════════════ */
+const SK = { exams: 'bec2_exams', dates: 'bec2_dates', subjects: 'bec2_subjects' };
+
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const uid  = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+function seedSampleData() {
+  const ahead = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); };
+
+  const exams = [
+    { id: uid(), subject: 'English',     date: ahead(10), time: '10:30', duration: 180, color: '#a855f7', board: 'CBSE Class 12' },
+    { id: uid(), subject: 'Physics',     date: ahead(20), time: '10:30', duration: 180, color: '#0ea5e9', board: 'CBSE Class 12' },
+    { id: uid(), subject: 'Chemistry',   date: ahead(25), time: '10:30', duration: 180, color: '#22c55e', board: 'CBSE Class 12' },
+    { id: uid(), subject: 'Mathematics', date: ahead(30), time: '10:30', duration: 180, color: '#f59e0b', board: 'CBSE Class 12' },
+  ];
+  save(SK.exams, exams);
+
+  const dates = [
+    { id: uid(), name: 'Admit Card Release',   date: ahead(3),  type: 'Admit Card Release', notes: 'Download from cbse.gov.in' },
+    { id: uid(), name: 'Physics Practical',    date: ahead(6),  type: 'Practicals',         notes: 'Lab at school, 8:30 AM' },
+    { id: uid(), name: 'Chemistry Practical',  date: ahead(9),  type: 'Practicals',         notes: 'Lab at school, 8:30 AM' },
+    { id: uid(), name: 'Pre-Board Maths',      date: ahead(-3), type: 'Pre-Boards',         notes: 'School exam' },
+    { id: uid(), name: 'Board Results',        date: ahead(95), type: 'Result Day',         notes: 'Expected date — CBSE' },
+  ];
+  save(SK.dates, dates);
+
+  const subjects = [
+    {
+      id: uid(), name: 'Physics', chapters: [
+        { id: uid(), name: 'Electric Charges & Fields',    targetDate: ahead(4),  done: true  },
+        { id: uid(), name: 'Electrostatic Potential',      targetDate: ahead(6),  done: true  },
+        { id: uid(), name: 'Current Electricity',          targetDate: ahead(10), done: false },
+        { id: uid(), name: 'Magnetic Effects of Current',  targetDate: ahead(14), done: false },
+        { id: uid(), name: 'Electromagnetic Induction',    targetDate: ahead(18), done: false },
+      ]
+    },
+    {
+      id: uid(), name: 'Chemistry', chapters: [
+        { id: uid(), name: 'Solutions',              targetDate: ahead(5),  done: true  },
+        { id: uid(), name: 'Electrochemistry',       targetDate: ahead(8),  done: false },
+        { id: uid(), name: 'Chemical Kinetics',      targetDate: ahead(12), done: false },
+        { id: uid(), name: 'Surface Chemistry',      targetDate: ahead(16), done: false },
+        { id: uid(), name: 'Coordination Compounds', targetDate: ahead(21), done: false },
+      ]
+    },
+    {
+      id: uid(), name: 'Mathematics', chapters: [
+        { id: uid(), name: 'Relations & Functions',           targetDate: ahead(5),  done: true  },
+        { id: uid(), name: 'Inverse Trigonometric Fns',       targetDate: ahead(8),  done: true  },
+        { id: uid(), name: 'Matrices & Determinants',         targetDate: ahead(12), done: false },
+        { id: uid(), name: 'Continuity & Differentiability',  targetDate: ahead(16), done: false },
+        { id: uid(), name: 'Integrals',                       targetDate: ahead(22), done: false },
+      ]
+    },
+    {
+      id: uid(), name: 'English', chapters: [
+        { id: uid(), name: 'Flamingo – Prose',   targetDate: ahead(3), done: true  },
+        { id: uid(), name: 'Flamingo – Poetry',  targetDate: ahead(5), done: false },
+        { id: uid(), name: 'Vistas',             targetDate: ahead(7), done: false },
+        { id: uid(), name: 'Writing Skills',     targetDate: ahead(9), done: false },
+      ]
+    },
+  ];
+  save(SK.subjects, subjects);
+}
+
+if (!localStorage.getItem(SK.exams)) seedSampleData();
+
+let exams    = load(SK.exams);
+let dates    = load(SK.dates);
+let subjects = load(SK.subjects);
+
+/* ══════════════════════════════════════
+   HELPERS
+══════════════════════════════════════ */
+const pad  = n => String(n).padStart(2,'0');
+const edt  = e => new Date(e.date + 'T' + (e.time || '10:30') + ':00');
+const fmtD = s => {
+  if (!s) return '';
+  const d = new Date(s + 'T00:00:00');
+  return d.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+};
+
+function diff(target) {
+  const ms = target - Date.now();
+  if (ms <= 0) return { days:0, hours:0, mins:0, secs:0, ms:0 };
+  const s = Math.floor(ms / 1000);
+  return { days: Math.floor(s/86400), hours: Math.floor(s%86400/3600), mins: Math.floor(s%3600/60), secs: s%60, ms };
+}
+
+function nextExam() {
+  return [...exams].filter(e => edt(e) > new Date()).sort((a,b) => edt(a)-edt(b))[0] || null;
+}
+
+function progress(subj) {
+  if (!subj.chapters || !subj.chapters.length) return 0;
+  return Math.round(subj.chapters.filter(c=>c.done).length / subj.chapters.length * 100);
+}
+
+function typeStyle(type) {
+  const map = {
+    'Practicals':          { color:'#0ea5e9', badge:'badge-blue'   },
+    'Admit Card Release':  { color:'#7c3aed', badge:'badge-purple' },
+    'Pre-Boards':          { color:'#d97706', badge:'badge-amber'  },
+    'Result Day':          { color:'#16a34a', badge:'badge-green'  },
+    'Holiday':             { color:'#0891b2', badge:'badge-teal'   },
+    'Other':               { color:'#6b90aa', badge:''             },
+  };
+  return map[type] || { color:'#6b90aa', badge:'' };
+}
+
+function urgency(days) {
+  if (days <= 5)  return `<span class="badge badge-red">🔥 ${days}d left</span>`;
+  if (days <= 14) return `<span class="badge badge-amber">⚡ ${days}d left</span>`;
+  return `<span class="badge badge-blue">${days}d left</span>`;
+}
+
+/* ══════════════════════════════════════
+   VIEW SWITCHING
+══════════════════════════════════════ */
+const VIEWS = ['today','exams','dates','prep','ep','mock'];
+
+function switchView(name) {
+  VIEWS.forEach(v => document.getElementById('view-'+v).classList.toggle('active', v===name));
+  document.querySelectorAll('.nav-tab').forEach((btn,i) => btn.classList.toggle('active', VIEWS[i]===name));
+  const renders = { exams: renderExams, dates: renderDates, prep: renderPrep, today: renderToday, ep: renderEP, mock: renderMock };
+  if (renders[name]) renders[name]();
+}
+
+/* ══════════════════════════════════════
+   LIVE TICK
+══════════════════════════════════════ */
+function tickHero() {
+  const nx = nextExam();
+  const el = document.getElementById('hero');
+  if (!el) return;
+  if (!nx) {
+    el.innerHTML = `<div class="hero-empty">🎉 No upcoming exams. Add one in the Exams tab!</div>`;
+    return;
+  }
+  const d = diff(edt(nx));
+  el.innerHTML = `
+    <div class="hero-label">⏰ NEXT EXAM</div>
+    <div class="hero-subject">${nx.subject}</div>
+    <div class="hero-date">${fmtD(nx.date)} · ${nx.time || '10:30'} · ${nx.board || ''}</div>
+    <div class="countdown-grid">
+      <div class="countdown-unit"><div class="countdown-num accent">${d.days}</div><div class="countdown-lbl">Days</div></div>
+      <div class="countdown-unit"><div class="countdown-num">${pad(d.hours)}</div><div class="countdown-lbl">Hours</div></div>
+      <div class="countdown-unit"><div class="countdown-num">${pad(d.mins)}</div><div class="countdown-lbl">Minutes</div></div>
+      <div class="countdown-unit"><div class="countdown-num">${pad(d.secs)}</div><div class="countdown-lbl">Seconds</div></div>
+    </div>`;
+}
+
+function tickStrip() {
+  const el = document.getElementById('strip');
+  if (!el) return;
+  const all = [...exams].sort((a,b) => edt(a)-edt(b));
+  if (!all.length) {
+    el.innerHTML = `<div class="exam-card" style="justify-content:center;color:var(--text-muted);">No exams added yet.</div>`;
+    return;
+  }
+  el.innerHTML = all.map(ex => {
+    const d    = diff(edt(ex));
+    const past = d.ms <= 0;
+    return `
+      <div class="exam-card" style="opacity:${past?.55:1}">
+        <div class="exam-color-bar" style="background:${ex.color};box-shadow:0 0 10px ${ex.color}88"></div>
+        <div class="exam-info">
+          <div class="exam-subject">${ex.subject}</div>
+          <div class="exam-meta">
+            <span>📅 ${fmtD(ex.date)}</span>
+            <span>⏱ ${ex.time||'10:30'}</span>
+            <span>📋 ${ex.board||'Custom'}</span>
+          </div>
+        </div>
+        <div class="exam-cd">
+          ${past
+            ? `<div class="exam-days-big" style="color:var(--text-dim)">Done</div>`
+            : `<div class="exam-days-big">${d.days}</div>
+               <div class="exam-days-lbl">days</div>
+               <div class="exam-hms">${pad(d.hours)}h ${pad(d.mins)}m ${pad(d.secs)}s</div>`}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function tickExamList() {
+  exams.forEach(ex => {
+    const d   = diff(edt(ex));
+    const dEl = document.getElementById('xd-'+ex.id);
+    const hEl = document.getElementById('xh-'+ex.id);
+    if (dEl) dEl.textContent = d.ms <= 0 ? '—' : d.days;
+    if (hEl) hEl.textContent = d.ms <= 0 ? 'Exam passed' : `${pad(d.hours)}h ${pad(d.mins)}m ${pad(d.secs)}s`;
+  });
+}
+
+setInterval(() => { tickHero(); tickStrip(); tickExamList(); }, 1000);
+
+/* ══════════════════════════════════════
+   RENDER: TODAY
+══════════════════════════════════════ */
+function renderToday() {
+  tickHero(); tickStrip();
+
+  const dl = document.getElementById('today-date');
+  if (dl) dl.textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  const body = document.getElementById('today-body');
+  if (!body) return;
+
+  const now      = new Date();
+  const upcoming = [...exams].filter(e => edt(e) > now).sort((a,b) => edt(a)-edt(b));
+
+  if (!upcoming.length) {
+    body.innerHTML = `<div class="today-empty">Add exams and chapters in the Exams &amp; Prep tabs to get a personalised plan here.</div>`;
+    return;
+  }
+
+  let html = '';
+  let shown = 0;
+
+  for (const ex of upcoming) {
+    const subj    = subjects.find(s => s.name.toLowerCase() === ex.subject.toLowerCase());
+    if (!subj) continue;
+    const pending = (subj.chapters || []).filter(c => !c.done);
+    if (!pending.length) continue;
+
+    const daysLeft = Math.ceil((edt(ex) - now) / 86400000);
+    const pct      = progress(subj);
+
+    const todayChaps = [...pending]
+      .sort((a,b) => new Date(a.targetDate||'9999') - new Date(b.targetDate||'9999'))
+      .slice(0,3);
+
+    html += `
+      <div class="today-row">
+        <div class="today-row-title">
+          <span>${subj.name}</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            ${urgency(daysLeft)}
+            <span class="badge badge-${pct>=80?'green':pct>=40?'amber':'red'}">${pct}% done</span>
+          </div>
+        </div>
+        <div class="today-row-sub">${pending.length} chapter${pending.length>1?'s':''} pending — focus on these today:</div>
+        <div class="chapter-pills">
+          ${todayChaps.map(c=>`<span class="chapter-pill">${c.name}${c.targetDate?' <span style="opacity:.6">· due '+fmtD(c.targetDate)+'</span>':''}</span>`).join('')}
+        </div>
+      </div>`;
+    if (++shown >= 4) break;
+  }
+
+  if (!shown) {
+    html = `<div class="today-empty">🎉 All chapters are marked done! Time to revise and stay confident.</div>`;
+  }
+
+  body.innerHTML = html;
+}
+
+/* ══════════════════════════════════════
+   RENDER: EXAMS
+══════════════════════════════════════ */
+function renderExams() {
+  const el = document.getElementById('exam-list');
+  if (!el) return;
+  if (!exams.length) {
+    el.innerHTML = `<div class="empty-state"><div class="ei">📅</div><h3>No exams yet</h3><p>Add your first exam to start the countdown.</p></div>`;
+    return;
+  }
+  el.innerHTML = [...exams].sort((a,b) => edt(a)-edt(b)).map(ex => {
+    const d    = diff(edt(ex));
+    const past = d.ms <= 0;
+    return `
+      <div class="exam-card" style="opacity:${past?.55:1}">
+        <div class="exam-color-bar" style="background:${ex.color};box-shadow:0 0 12px ${ex.color}99"></div>
+        <div class="exam-info">
+          <div class="exam-subject">${ex.subject}</div>
+          <div class="exam-meta">
+            <span>📅 ${fmtD(ex.date)}</span>
+            <span>⏱ ${ex.time||'10:30'}</span>
+            <span>⌛ ${ex.duration||180} min</span>
+            <span>📋 ${ex.board||'Custom'}</span>
+          </div>
+        </div>
+        <div class="exam-cd">
+          ${past
+            ? `<div class="exam-days-big" style="color:var(--text-dim)">Done</div>`
+            : `<div class="exam-days-big" id="xd-${ex.id}">${d.days}</div>
+               <div class="exam-days-lbl">days</div>
+               <div class="exam-hms" id="xh-${ex.id}">${pad(d.hours)}h ${pad(d.mins)}m ${pad(d.secs)}s</div>`}
+        </div>
+        <div>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="delExam('${ex.id}')" title="Delete">🗑</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   RENDER: DATES
+══════════════════════════════════════ */
+function renderDates() {
+  const el = document.getElementById('date-list');
+  if (!el) return;
+  if (!dates.length) {
+    el.innerHTML = `<div class="empty-state"><div class="ei">🗓️</div><h3>No dates yet</h3><p>Add practicals, admit card dates, pre-boards and more.</p></div>`;
+    return;
+  }
+  const sorted = [...dates].sort((a,b) => new Date(a.date)-new Date(b.date));
+  const now    = new Date();
+  el.innerHTML = `<div class="timeline">` + sorted.map(d => {
+    const target = new Date(d.date + 'T00:00:00');
+    const dl     = Math.ceil((target - now) / 86400000);
+    const past   = dl < 0;
+    const ts     = typeStyle(d.type);
+    const dtext  = past ? `${Math.abs(dl)}d ago` : dl === 0 ? 'Today!' : `in ${dl}d`;
+    const dcolor = past ? 'var(--text-dim)' : dl <= 3 ? 'var(--red)' : 'var(--text-muted)';
+    return `
+      <div class="tl-item">
+        <div class="tl-dot" style="background:${ts.color};box-shadow:0 0 8px ${ts.color}88"></div>
+        <div class="tl-card" style="opacity:${past?.55:1}">
+          <div>
+            <div class="tl-name">${d.name}</div>
+            <div class="tl-date">${fmtD(d.date)}${d.notes?' · '+d.notes:''}</div>
+          </div>
+          <div class="tl-right">
+            <span class="tl-days" style="color:${dcolor}">${dtext}</span>
+            <span class="badge ${ts.badge}">${d.type}</span>
+            <button class="btn btn-danger btn-sm btn-icon" onclick="delDate('${d.id}')">🗑</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('') + `</div>`;
+}
+
+/* ══════════════════════════════════════
+   RENDER: PREP
+══════════════════════════════════════ */
+function renderPrep() {
+  const el = document.getElementById('subj-list');
+  if (!el) return;
+  if (!subjects.length) {
+    el.innerHTML = `<div class="empty-state"><div class="ei">📖</div><h3>No subjects yet</h3><p>Add a subject and track your chapter progress.</p></div>`;
+    return;
+  }
+  el.innerHTML = subjects.map(s => {
+    const pct    = progress(s);
+    const done   = (s.chapters||[]).filter(c=>c.done).length;
+    const total  = (s.chapters||[]).length;
+    const barCol = pct===100 ? '#16a34a' : pct>=50 ? 'var(--neon)' : 'var(--amber)';
+    return `
+      <div class="subject-card" id="sc-${s.id}">
+        <div class="subject-header" onclick="toggleSubj('${s.id}')">
+          <div class="sh-left">
+            <div>
+              <div class="subject-name">${s.name}</div>
+              <div class="subject-count">${done}/${total} chapters done</div>
+            </div>
+            <div class="prog-wrap">
+              <div class="prog-bg"><div class="prog-fill" style="width:${pct}%;background:linear-gradient(90deg,${barCol},${barCol}bb);box-shadow:0 0 8px ${barCol}66"></div></div>
+              <div class="prog-pct" style="color:${barCol}">${pct}%</div>
+            </div>
+          </div>
+          <div class="sh-right">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openChapterModal('${s.id}')">＋ Chapter</button>
+            <button class="btn btn-danger btn-sm btn-icon" onclick="event.stopPropagation();delSubject('${s.id}')">🗑</button>
+            <span class="expand-icon">▼</span>
+          </div>
+        </div>
+        <div class="subject-body">
+          ${!total
+            ? `<div style="text-align:center;color:var(--text-dim);font-size:.84rem;padding:12px;">No chapters yet — click "+ Chapter" above.</div>`
+            : `<ul class="chap-list">${(s.chapters||[]).map(c=>`
+                <li class="chap-item">
+                  <div class="chap-check ${c.done?'done':''}" onclick="toggleChap('${s.id}','${c.id}')"></div>
+                  <span class="chap-name ${c.done?'done-text':''}">${c.name}</span>
+                  ${c.targetDate?`<span class="chap-target">📅 ${fmtD(c.targetDate)}</span>`:''}
+                  <button class="btn btn-danger btn-sm btn-icon" onclick="delChap('${s.id}','${c.id}')">🗑</button>
+                </li>`).join('')}</ul>`}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function toggleSubj(id) { document.getElementById('sc-'+id)?.classList.toggle('open'); }
+
+/* ══════════════════════════════════════
+   MODALS
+══════════════════════════════════════ */
+const openModal  = id => document.getElementById(id).classList.remove('hidden');
+const closeModal = id => document.getElementById(id).classList.add('hidden');
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.add('hidden'); });
+});
+
+let _board = 'CBSE Class 12';
+let _color = '#0ea5e9';
+
+function openExamModal() {
+  _board = 'CBSE Class 12'; _color = '#0ea5e9';
+  document.getElementById('e-preset').value  = '';
+  document.getElementById('e-custom').value  = '';
+  document.getElementById('e-date').value    = '';
+  document.getElementById('e-time').value    = '10:30';
+  document.getElementById('preset-fg').classList.remove('hidden');
+  document.getElementById('custom-fg').classList.add('hidden');
+  document.querySelectorAll('#board-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.board === 'CBSE Class 12'));
+  document.querySelectorAll('#color-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.color === '#0ea5e9'));
+  openModal('m-exam');
+}
+
+function pickBoard(el) {
+  _board = el.dataset.board;
+  document.querySelectorAll('#board-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('preset-fg').classList.toggle('hidden', _board === 'Custom');
+  document.getElementById('custom-fg').classList.toggle('hidden', _board !== 'Custom');
+}
+
+function onPresetChange() {
+  const v = document.getElementById('e-preset').value;
+  document.getElementById('custom-fg').classList.toggle('hidden', v !== '__c__');
+}
+
+function pickColor(el) {
+  document.querySelectorAll('#color-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  _color = el.dataset.color;
+}
+
+function saveExam() {
+  let subject = '';
+  if (_board === 'Custom') {
+    subject = document.getElementById('e-custom').value.trim();
+  } else {
+    const p = document.getElementById('e-preset').value;
+    subject = p === '__c__' ? document.getElementById('e-custom').value.trim() : p;
+  }
+  const date = document.getElementById('e-date').value;
+  const time = document.getElementById('e-time').value;
+  const dur  = +document.getElementById('e-dur').value;
+
+  if (!subject) { toast('Enter a subject name.','err'); return; }
+  if (!date)    { toast('Pick an exam date.','err'); return; }
+
+  exams.push({ id:uid(), subject, date, time, duration:dur, color:_color, board:_board });
+  save(SK.exams, exams);
+  closeModal('m-exam');
+  toast(`${subject} exam added!`);
+  renderExams();
+  renderToday();
+}
+
+function delExam(id) {
+  if (!confirm('Delete this exam?')) return;
+  exams = exams.filter(e => e.id !== id);
+  save(SK.exams, exams);
+  renderExams();
+  renderToday();
+  toast('Exam removed.','info');
+}
+
+function openDateModal() {
+  ['d-name','d-date','d-notes'].forEach(id => document.getElementById(id).value = '');
+  openModal('m-date');
+}
+
+function saveDate() {
+  const name  = document.getElementById('d-name').value.trim();
+  const date  = document.getElementById('d-date').value;
+  const type  = document.getElementById('d-type').value;
+  const notes = document.getElementById('d-notes').value.trim();
+  if (!name) { toast('Enter an event name.','err'); return; }
+  if (!date) { toast('Pick a date.','err'); return; }
+  dates.push({ id:uid(), name, date, type, notes });
+  save(SK.dates, dates);
+  closeModal('m-date');
+  toast(`"${name}" added.`);
+  renderDates();
+}
+
+function delDate(id) {
+  if (!confirm('Remove this date?')) return;
+  dates = dates.filter(d => d.id !== id);
+  save(SK.dates, dates);
+  renderDates();
+  toast('Date removed.','info');
+}
+
+function openSubjectModal() {
+  document.getElementById('s-name').value = '';
+  openModal('m-subject');
+}
+
+function saveSubject() {
+  const name = document.getElementById('s-name').value.trim();
+  if (!name) { toast('Enter a subject name.','err'); return; }
+  if (subjects.find(s => s.name.toLowerCase() === name.toLowerCase())) { toast('Subject already exists.','err'); return; }
+  subjects.push({ id:uid(), name, chapters:[] });
+  save(SK.subjects, subjects);
+  closeModal('m-subject');
+  toast(`${name} added.`);
+  renderPrep();
+}
+
+function delSubject(id) {
+  if (!confirm('Delete this subject and all its chapters?')) return;
+  subjects = subjects.filter(s => s.id !== id);
+  save(SK.subjects, subjects);
+  renderPrep();
+  toast('Subject removed.','info');
+}
+
+function openChapterModal(sid) {
+  document.getElementById('c-sid').value    = sid;
+  document.getElementById('c-name').value   = '';
+  document.getElementById('c-target').value = '';
+  openModal('m-chapter');
+}
+
+function saveChapter() {
+  const sid    = document.getElementById('c-sid').value;
+  const name   = document.getElementById('c-name').value.trim();
+  const target = document.getElementById('c-target').value;
+  if (!name) { toast('Enter a chapter name.','err'); return; }
+  const subj = subjects.find(s => s.id === sid);
+  if (!subj) return;
+  subj.chapters = subj.chapters || [];
+  subj.chapters.push({ id:uid(), name, targetDate:target, done:false });
+  save(SK.subjects, subjects);
+  closeModal('m-chapter');
+  toast(`"${name}" added.`);
+  renderPrep();
+}
+
+function toggleChap(sid, cid) {
+  const subj = subjects.find(s => s.id === sid);
+  if (!subj) return;
+  const chap = subj.chapters.find(c => c.id === cid);
+  if (!chap) return;
+  chap.done = !chap.done;
+  save(SK.subjects, subjects);
+  renderPrep();
+  if (chap.done) toast('Chapter done! 🎉');
+  renderToday();
+}
+
+function delChap(sid, cid) {
+  const subj = subjects.find(s => s.id === sid);
+  if (!subj) return;
+  subj.chapters = subj.chapters.filter(c => c.id !== cid);
+  save(SK.subjects, subjects);
+  renderPrep();
+  toast('Chapter removed.','info');
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function toast(msg, type='ok') {
+  const box = document.getElementById('toast-box');
+  const el  = document.createElement('div');
+  el.className = 'toast' + (type==='err'?' err':type==='info'?' info':'');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.cssText = 'opacity:0;transition:opacity .3s'; }, 2200);
+  setTimeout(() => el.remove(), 2600);
+}
+
+/* ══════════════════════════════════════
+   EXAMS FOR PREPARATION — DATA & LOGIC
+══════════════════════════════════════ */
+
+/* ── Syllabus definitions ── */
+const EP_SYLLABUS = {
+  jee: {
+    label: 'JEE Main',
+    color: '#7c3aed',
+    subjects: [
+      {
+        name: 'Physics', icon: '⚡', color: '#3b82f6',
+        topics: [
+          'Units & Measurement','Kinematics','Laws of Motion',
+          'Work Energy & Power','Rotational Motion','Gravitation',
+          'Thermodynamics','Optics','Current Electricity','Modern Physics'
+        ]
+      },
+      {
+        name: 'Chemistry', icon: '🧪', color: '#22c55e',
+        topics: [
+          'Mole Concept','Atomic Structure','Chemical Bonding',
+          'Thermodynamics','Hydrocarbons','Alcohols',
+          'Aldehydes & Ketones','Coordination Compounds'
+        ]
+      },
+      {
+        name: 'Mathematics', icon: '📐', color: '#f59e0b',
+        topics: [
+          'Sets & Relations','Complex Numbers','Quadratic Equations',
+          'Trigonometry','Limits','Differentiation',
+          'Integration','Probability','Vectors & 3D Geometry'
+        ]
+      }
+    ]
+  },
+  mht: {
+    label: 'MHT-CET',
+    color: '#16a34a',
+    subjects: [
+      {
+        name: 'Physics', icon: '⚡', color: '#3b82f6',
+        topics: [
+          'Rotational Motion','Oscillations','Electrostatics',
+          'Current Electricity','Magnetism','Optics',
+          'Modern Physics','Semiconductor Devices'
+        ]
+      },
+      {
+        name: 'Chemistry', icon: '🧪', color: '#22c55e',
+        topics: [
+          'Physical Chemistry','Inorganic Chemistry',
+          'Organic Chemistry (Hydrocarbons)','Alcohols & Phenols',
+          'Carbonyl Compounds','Biomolecules'
+        ]
+      },
+      {
+        name: 'Mathematics', icon: '📐', color: '#f59e0b',
+        topics: [
+          'Trigonometry','Calculus — Limits & Continuity',
+          'Differentiation','Integration','Probability',
+          'Vectors','3D Geometry','Differential Equations'
+        ]
+      },
+      {
+        name: 'Biology (PCB)', icon: '🌿', color: '#16a34a',
+        topics: [
+          'Diversity of Life','Plant Physiology',
+          'Human Physiology','Genetics & Evolution',
+          'Ecology & Environment'
+        ]
+      }
+    ]
+  },
+  hsc: {
+    label: 'HSC Board (12th Science)',
+    color: '#d97706',
+    subjects: [
+      {
+        name: 'Physics', icon: '⚡', color: '#3b82f6',
+        topics: [
+          'Rotational Dynamics','Mechanical Properties of Fluids',
+          'Kinetic Theory of Gases','Thermodynamics','Oscillations',
+          'Superposition of Waves','Electrostatics','Current Electricity',
+          'Magnetic Fields & Forces','Semiconductor Devices'
+        ]
+      },
+      {
+        name: 'Chemistry', icon: '🧪', color: '#22c55e',
+        topics: [
+          'Solid State','Solutions','Electrochemistry',
+          'Chemical Kinetics','p-Block Elements','d-Block & f-Block Elements',
+          'Coordination Compounds','Organic Chemistry — Haloalkanes',
+          'Alcohols, Phenols & Ethers','Aldehydes & Ketones',
+          'Carboxylic Acids','Biomolecules & Polymers'
+        ]
+      },
+      {
+        name: 'Mathematics', icon: '📐', color: '#f59e0b',
+        topics: [
+          'Mathematical Logic','Matrices','Trigonometric Functions',
+          'Pair of Straight Lines','Circle','Conics (Parabola, Ellipse, Hyperbola)',
+          'Vectors','3D Geometry — Line','3D Geometry — Plane',
+          'Linear Programming','Probability'
+        ]
+      },
+      {
+        name: 'English', icon: '📝', color: '#a855f7',
+        topics: [
+          'Reading Comprehension','Writing Skills',
+          'Grammar & Usage','Literature — Prose',
+          'Literature — Poetry','Literature — Drama'
+        ]
+      }
+    ]
+  }
+};
+
+/* Colors per subject icon bg */
+const SUBJ_COLORS = {
+  'Physics':     'rgba(59,130,246,.12)',
+  'Chemistry':   'rgba(34,197,94,.12)',
+  'Mathematics': 'rgba(245,158,11,.12)',
+  'Biology (PCB)': 'rgba(22,163,74,.12)',
+  'English':     'rgba(168,85,247,.12)',
+};
+
+/* ── Build syllabus accordions ── */
+function buildSyllabus() {
+  ['jee','mht','hsc'].forEach(key => {
+    const wrap = document.getElementById('syll-'+key);
+    if (!wrap) return;
+    const data = EP_SYLLABUS[key];
+    wrap.innerHTML = data.subjects.map((s, si) => {
+      const bg  = SUBJ_COLORS[s.name] || 'rgba(14,165,233,.1)';
+      const topicHTML = s.topics.map(t => `<span class="syll-topic">${t}</span>`).join('');
+      return `
+        <div class="syll-subject" id="syll-${key}-${si}">
+          <div class="syll-subject-hdr" onclick="toggleSyll('${key}-${si}')">
+            <div class="syll-subject-name">
+              <div class="syll-icon" style="background:${bg};color:${s.color}">${s.icon}</div>
+              ${s.name}
+            </div>
+            <div class="syll-meta">
+              <span class="syll-count">${s.topics.length} topics</span>
+              <span class="syll-chevron">▼</span>
+            </div>
+          </div>
+          <div class="syll-body">
+            <div class="syll-topic-list">${topicHTML}</div>
+          </div>
+        </div>`;
+    }).join('');
+  });
+}
+
+function toggleSyll(id) {
+  document.getElementById('syll-'+id)?.classList.toggle('open');
+}
+
+/* ── EP panel switching ── */
+function switchEP(btn, key) {
+  document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.ep-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('ep-'+key).classList.add('active');
+}
+
+/* ── EP countdown date persistence ── */
+const EP_DATE_KEY = 'bec_ep_dates';
+
+function loadEPDates() {
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(EP_DATE_KEY)) || {}; } catch {}
+  ['jee','mht','hsc'].forEach(k => {
+    const inp = document.getElementById(k+'-date');
+    if (inp && stored[k]) {
+      inp.value = stored[k];
+      refreshEPCountdown(k);
+    }
+  });
+}
+
+function saveEPDate(key, val) {
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(EP_DATE_KEY)) || {}; } catch {}
+  stored[key] = val;
+  localStorage.setItem(EP_DATE_KEY, JSON.stringify(stored));
+}
+
+/* ── Refresh a single EP countdown ── */
+function refreshEPCountdown(key) {
+  const inp = document.getElementById(key+'-date');
+  if (!inp || !inp.value) return;
+  saveEPDate(key, inp.value);
+  updateEPCountdownDisplay(key);
+  updateEPPlan(key);
+}
+
+function updateEPCountdownDisplay(key) {
+  const inp = document.getElementById(key+'-date');
+  if (!inp || !inp.value) return;
+  const target = new Date(inp.value + 'T00:00:00');
+  const d      = diff(target);
+  const dEl = document.getElementById(key+'-d');
+  const hEl = document.getElementById(key+'-h');
+  const mEl = document.getElementById(key+'-m');
+  const sEl = document.getElementById(key+'-s');
+  if (!dEl) return;
+  if (d.ms <= 0) {
+    dEl.textContent = '0'; hEl.textContent = '00'; mEl.textContent = '00'; sEl.textContent = '00';
+  } else {
+    dEl.textContent = d.days;
+    hEl.textContent = pad(d.hours);
+    mEl.textContent = pad(d.mins);
+    sEl.textContent = pad(d.secs);
+  }
+}
+
+/* ── Study plan generator for prep exams ── */
+function updateEPPlan(key) {
+  const inp = document.getElementById(key+'-date');
+  if (!inp || !inp.value) return;
+
+  const target   = new Date(inp.value + 'T00:00:00');
+  const daysLeft = Math.ceil((target - new Date()) / 86400000);
+  const lineEl   = document.getElementById(key+'-plan-line');
+  const pillsEl  = document.getElementById(key+'-plan-pills');
+  if (!lineEl || !pillsEl) return;
+
+  if (daysLeft <= 0) {
+    lineEl.textContent = 'Exam day has passed — best of luck with results! 🎉';
+    pillsEl.innerHTML  = '';
+    return;
+  }
+
+  const data     = EP_SYLLABUS[key];
+  const allTopics = data.subjects.flatMap(s => s.topics.map(t => ({ subj: s.name, topic: t })));
+  const topicsPerDay = Math.max(1, Math.ceil(allTopics.length / daysLeft));
+
+  // Show today's + next 2 days topics (most urgent subjects first)
+  const toShow = allTopics.slice(0, Math.min(topicsPerDay + 2, 6));
+
+  lineEl.textContent = `${daysLeft} days left · ~${topicsPerDay} topic${topicsPerDay>1?'s':''}/day to cover all ${allTopics.length} topics`;
+  pillsEl.innerHTML  = toShow.map(t =>
+    `<span class="chapter-pill"><span style="opacity:.6">${t.subj} ·</span> ${t.topic}</span>`
+  ).join('');
+}
+
+/* ── Live tick for EP countdowns ── */
+function tickEP() {
+  ['jee','mht','hsc'].forEach(key => {
+    const inp = document.getElementById(key+'-date');
+    if (inp && inp.value) updateEPCountdownDisplay(key);
+  });
+}
+
+/* Add EP tick to the existing interval */
+setInterval(tickEP, 1000);
+
+/* ── renderEP (called when tab opens) ── */
+function renderEP() {
+  loadEPDates();
+}
+
+/* ══════════════════════════════════════
+   MOCK TESTS — DATA & LOGIC
+══════════════════════════════════════ */
+
+/* ── Question banks ── */
+const MOCK_BANKS = {
+  mht: [
+    {
+      id: 'mht_phy', board: 'MHT-CET', subject: 'Physics', color: '#3b82f6', icon: '⚡', time: 45,
+      questions: [
+        { q: 'A body is thrown vertically upward with velocity 20 m/s. The maximum height reached is (g = 10 m/s²):', opts: ['10 m','20 m','40 m','5 m'], ans: 1 },
+        { q: 'The SI unit of electric field intensity is:', opts: ['N/C','V/m','Both N/C and V/m','J/C'], ans: 2 },
+        { q: 'Which of the following has the greatest refractive index?', opts: ['Water','Glass','Diamond','Ice'], ans: 2 },
+        { q: 'The time period of a simple pendulum depends on:', opts: ['Mass of bob','Amplitude','Length of string','Material of bob'], ans: 2 },
+        { q: 'In a closed circuit, e.m.f. = 10 V and internal resistance = 2 Ω, external resistance = 8 Ω. Current is:', opts: ['0.5 A','1 A','2 A','5 A'], ans: 1 },
+        { q: 'The energy stored in a capacitor of capacitance C charged to voltage V is:', opts: ['CV','½CV','CV²','½CV²'], ans: 3 },
+        { q: 'Which phenomenon proves the transverse nature of light?', opts: ['Reflection','Refraction','Polarisation','Diffraction'], ans: 2 },
+        { q: 'An object of mass 2 kg moving at 3 m/s. Its kinetic energy is:', opts: ['3 J','6 J','9 J','12 J'], ans: 2 },
+        { q: 'The process by which electrons are emitted from a metal surface when light falls on it is called:', opts: ['Compton effect','Photoelectric effect','Pair production','Thermionic emission'], ans: 1 },
+        { q: 'The magnetic field due to a straight current-carrying conductor is:', opts: ['Zero at all points','Circular in nature','Linear in nature','Uniform everywhere'], ans: 1 },
+      ]
+    },
+    {
+      id: 'mht_chem', board: 'MHT-CET', subject: 'Chemistry', color: '#22c55e', icon: '🧪', time: 45,
+      questions: [
+        { q: 'The number of moles in 44 g of CO₂ is:', opts: ['0.5','1','2','44'], ans: 1 },
+        { q: 'Which of the following is an sp² hybridised carbon compound?', opts: ['Methane','Ethane','Ethylene','Acetylene'], ans: 2 },
+        { q: 'The pH of a neutral solution at 25°C is:', opts: ['0','7','14','1'], ans: 1 },
+        { q: 'Which gas is produced when zinc reacts with dilute H₂SO₄?', opts: ['SO₂','H₂S','H₂','SO₃'], ans: 2 },
+        { q: 'Which of the following is an example of an ester?', opts: ['Ethanol','Acetic acid','Ethyl acetate','Propanoic acid'], ans: 2 },
+        { q: 'The process of converting glucose to ethanol by yeast is called:', opts: ['Saponification','Fermentation','Esterification','Hydrogenation'], ans: 1 },
+        { q: 'Which element has the highest electronegativity?', opts: ['Oxygen','Chlorine','Fluorine','Nitrogen'], ans: 2 },
+        { q: 'The bond present in NaCl is:', opts: ['Covalent','Ionic','Metallic','Hydrogen'], ans: 1 },
+        { q: 'Which of the following is a Lewis acid?', opts: ['NH₃','H₂O','BF₃','OH⁻'], ans: 2 },
+        { q: 'Electrolysis of water produces:', opts: ['H₂ at cathode, O₂ at anode','O₂ at cathode, H₂ at anode','H₂ at both electrodes','O₂ at both electrodes'], ans: 0 },
+      ]
+    },
+    {
+      id: 'mht_math', board: 'MHT-CET', subject: 'Mathematics', color: '#f59e0b', icon: '📐', time: 45,
+      questions: [
+        { q: 'The value of sin 30° + cos 60° is:', opts: ['0','½','1','√3/2'], ans: 2 },
+        { q: 'If f(x) = x² + 2x + 1, then f′(x) is:', opts: ['x + 1','2x + 2','2x + 1','x² + 2'], ans: 1 },
+        { q: 'The integral of 1/x dx is:', opts: ['x²/2 + C','ln|x| + C','1/x² + C','eˣ + C'], ans: 1 },
+        { q: 'The slope of line 2x + 3y = 6 is:', opts: ['2/3','−2/3','3/2','−3/2'], ans: 1 },
+        { q: 'If P(A) = 0.3 and P(B) = 0.5 and A, B are independent, then P(A∩B) is:', opts: ['0.8','0.2','0.15','0.35'], ans: 2 },
+        { q: 'The roots of x² − 5x + 6 = 0 are:', opts: ['2 and 3','1 and 6','−2 and −3','2 and −3'], ans: 0 },
+        { q: 'The maximum value of sin x + cos x is:', opts: ['1','√2','2','1/√2'], ans: 1 },
+        { q: 'If |a⃗| = 3 and |b⃗| = 4 and they are perpendicular, then |a⃗ + b⃗| is:', opts: ['1','7','5','12'], ans: 2 },
+        { q: 'The area under the curve y = x from x = 0 to x = 4 is:', opts: ['4','8','16','2'], ans: 1 },
+        { q: 'If the matrix A = [[1,2],[3,4]], then det(A) is:', opts: ['10','−2','2','−10'], ans: 1 },
+      ]
+    },
+    {
+      id: 'mht_bio', board: 'MHT-CET', subject: 'Biology', color: '#16a34a', icon: '🌿', time: 45,
+      questions: [
+        { q: 'The powerhouse of the cell is:', opts: ['Nucleus','Ribosome','Mitochondria','Lysosome'], ans: 2 },
+        { q: 'Which plant hormone promotes cell elongation?', opts: ['Cytokinin','Auxin','Gibberellin','Abscisic acid'], ans: 1 },
+        { q: 'The genetic material in most organisms is:', opts: ['RNA','Protein','DNA','Lipid'], ans: 2 },
+        { q: 'Photosynthesis occurs in which organelle?', opts: ['Mitochondria','Chloroplast','Ribosome','Nucleus'], ans: 1 },
+        { q: 'The process of cell division that results in 4 haploid cells is:', opts: ['Mitosis','Binary fission','Meiosis','Amitosis'], ans: 2 },
+        { q: 'Which blood group is called the universal donor?', opts: ['A','B','AB','O'], ans: 3 },
+        { q: 'The basic unit of classification is:', opts: ['Genus','Order','Species','Family'], ans: 2 },
+        { q: 'Which organ produces insulin in the human body?', opts: ['Liver','Kidney','Pancreas','Spleen'], ans: 2 },
+        { q: 'Double helix structure of DNA was given by:', opts: ['Mendel and Morgan','Watson and Crick','Darwin and Lamarck','Pasteur and Koch'], ans: 1 },
+        { q: 'Which vitamin is produced by the skin when exposed to sunlight?', opts: ['Vitamin A','Vitamin B12','Vitamin C','Vitamin D'], ans: 3 },
+      ]
+    }
+  ],
+  hsc: [
+    {
+      id: 'hsc_phy', board: 'HSC Board', subject: 'Physics', color: '#3b82f6', icon: '⚡', time: 45,
+      questions: [
+        { q: 'A ring of radius R rotates about its diameter. The moment of inertia is:', opts: ['MR²','½MR²','¼MR²','2MR²'], ans: 1 },
+        { q: 'The speed of sound in air at 0°C is approximately:', opts: ['330 m/s','500 m/s','300 m/s','3×10⁸ m/s'], ans: 0 },
+        { q: 'Work done in an isothermal process is:', opts: ['Zero','Maximum','Equal to heat absorbed','Equal to change in internal energy'], ans: 2 },
+        { q: 'Which lens is used to correct myopia?', opts: ['Convex lens','Concave lens','Bifocal lens','Cylindrical lens'], ans: 1 },
+        { q: 'The electric field inside a conductor in electrostatic equilibrium is:', opts: ['Maximum','Minimum','Zero','Uniform'], ans: 2 },
+        { q: 'Lenz\'s law is a consequence of conservation of:', opts: ['Charge','Mass','Energy','Momentum'], ans: 2 },
+        { q: 'The wavelength of visible light range is approximately:', opts: ['1–10 nm','100–400 nm','400–700 nm','700–1000 nm'], ans: 2 },
+        { q: 'A p-n junction in reverse bias acts as:', opts: ['A conductor','An insulator','A switch','An amplifier'], ans: 1 },
+        { q: 'The Bohr radius of hydrogen atom is approximately:', opts: ['0.053 nm','0.53 nm','5.3 nm','53 nm'], ans: 0 },
+        { q: 'Which type of waves are used in radar?', opts: ['Infrared','Microwaves','Ultrasound','Radio waves'], ans: 1 },
+      ]
+    },
+    {
+      id: 'hsc_chem', board: 'HSC Board', subject: 'Chemistry', color: '#22c55e', icon: '🧪', time: 45,
+      questions: [
+        { q: 'In a solid, particles are arranged in:', opts: ['Random order','Definite pattern (crystal lattice)','Gas-like fashion','Liquid-like fashion'], ans: 1 },
+        { q: 'The van\'t Hoff factor for NaCl in dilute aqueous solution is approximately:', opts: ['1','2','3','0.5'], ans: 1 },
+        { q: 'The cell reaction in a galvanic cell is:', opts: ['Non-spontaneous','Spontaneous','Reversible','Requires external EMF'], ans: 1 },
+        { q: 'Which of the following is a first-order reaction?', opts: ['Decomposition of H₂O₂','Formation of HI','Reaction of H₂ and Cl₂','All are first order'], ans: 0 },
+        { q: 'The colour of KMnO₄ solution is:', opts: ['Orange','Blue','Purple/Violet','Green'], ans: 2 },
+        { q: 'Which of the following is an organometallic compound?', opts: ['NaCl','CuSO₄','Ferrocene','FeCl₃'], ans: 2 },
+        { q: 'Carbohydrates on hydrolysis give:', opts: ['Amino acids','Fatty acids & glycerol','Monosaccharides','Nucleotides'], ans: 2 },
+        { q: 'Which reaction is used to prepare alkyl halides from alcohols?', opts: ['Sandmeyer','Lucas test / reaction with HX','Wurtz','Kolbe'], ans: 1 },
+        { q: 'Glucose is classified as a:', opts: ['Disaccharide','Polysaccharide','Monosaccharide','Oligosaccharide'], ans: 2 },
+        { q: 'The IUPAC name of CH₃CHO is:', opts: ['Methanal','Ethanal','Propanal','Butanal'], ans: 1 },
+      ]
+    },
+    {
+      id: 'hsc_math', board: 'HSC Board', subject: 'Mathematics', color: '#f59e0b', icon: '📐', time: 45,
+      questions: [
+        { q: '~ (p ∨ q) is logically equivalent to:', opts: ['~ p ∨ ~ q','~ p ∧ ~ q','p ∧ q','p ∨ q'], ans: 1 },
+        { q: 'If A is a 2×2 matrix with det(A) = 5, then det(2A) is:', opts: ['10','20','40','25'], ans: 1 },
+        { q: 'The general solution of sin x = 0 is:', opts: ['x = nπ','x = nπ/2','x = 2nπ','x = (2n+1)π'], ans: 0 },
+        { q: 'The combined equation of lines x = 0 and y = 0 is:', opts: ['x + y = 0','xy = 0','x² + y² = 0','x² − y² = 0'], ans: 1 },
+        { q: 'The equation x² + y² + 2gx + 2fy + c = 0 represents a circle. Its centre is:', opts: ['(g, f)','(−g, −f)','(2g, 2f)','(g/2, f/2)'], ans: 1 },
+        { q: 'The focus of parabola y² = 4ax is:', opts: ['(−a, 0)','(a, 0)','(0, a)','(0, −a)'], ans: 1 },
+        { q: 'If a⃗ = 2i + 3j, b⃗ = i − j, then a⃗ · b⃗ is:', opts: ['−1','1','5','-1'], ans: 0 },
+        { q: 'The distance of point (1, 2, 3) from the origin is:', opts: ['6','√14','√6','14'], ans: 1 },
+        { q: 'The objective function Z = 3x + 2y is maximised at which corner point of feasible region {(0,0),(4,0),(2,3),(0,5)}?', opts: ['(0,0)','(4,0)','(2,3)','(0,5)'], ans: 1 },
+        { q: 'If P(A) = 0.4, P(B) = 0.3 and P(A∪B) = 0.6, then P(A∩B) is:', opts: ['0.1','0.7','0.5','0.12'], ans: 0 },
+      ]
+    },
+    {
+      id: 'hsc_eng', board: 'HSC Board', subject: 'English', color: '#a855f7', icon: '📝', time: 30,
+      questions: [
+        { q: 'Choose the correct passive voice of "She writes a letter":', opts: ['A letter is written by her','A letter was written by her','A letter has been written by her','A letter will be written by her'], ans: 0 },
+        { q: 'The figure of speech in "The moon was a ghostly galleon" is:', opts: ['Simile','Personification','Metaphor','Alliteration'], ans: 2 },
+        { q: 'Choose the correctly punctuated sentence:', opts: ['He said I am fine','He said, "I am fine."','He said "I am fine"','He said I am, fine.'], ans: 1 },
+        { q: '"To be or not to be" — which play is this from?', opts: ['Macbeth','Othello','Hamlet','King Lear'], ans: 2 },
+        { q: 'The synonym of "benevolent" is:', opts: ['Cruel','Kind','Angry','Brave'], ans: 1 },
+        { q: 'Choose the correct indirect speech: He said, "I live in Mumbai."', opts: ['He said that he lives in Mumbai','He said that he lived in Mumbai','He told that he lives in Mumbai','He said that I live in Mumbai'], ans: 1 },
+        { q: 'Which of these is a complex sentence?', opts: ['She sings and dances.','She sings.','Although she was tired, she finished the work.','She finished the work.'], ans: 2 },
+        { q: 'The antonym of "transparent" is:', opts: ['Clear','Obvious','Opaque','Visible'], ans: 2 },
+        { q: 'Which literary device is used in "The stars danced playfully in the moonlit sky"?', opts: ['Simile','Personification','Alliteration','Hyperbole'], ans: 1 },
+        { q: 'A "sonnet" has how many lines?', opts: ['8','10','12','14'], ans: 3 },
+      ]
+    }
+  ]
+};
+
+/* ── Persistent score store ── */
+const MOCK_SCORE_KEY = 'bec_mock_scores';
+
+function getMockScores() {
+  try { return JSON.parse(localStorage.getItem(MOCK_SCORE_KEY)) || {}; } catch { return {}; }
+}
+
+function saveMockScore(id, score, total, time) {
+  const s = getMockScores();
+  if (!s[id] || score > s[id].best) {
+    s[id] = { best: score, total, lastTime: time, attempts: (s[id]?.attempts || 0) + 1 };
+  } else {
+    s[id].attempts = (s[id].attempts || 0) + 1;
+  }
+  localStorage.setItem(MOCK_SCORE_KEY, JSON.stringify(s));
+}
+
+/* ── Render mock test list ── */
+function renderMock() {
+  ['mht','hsc'].forEach(key => {
+    const listEl  = document.getElementById(key+'-mock-list');
+    const statsEl = document.getElementById(key+'-stats-row');
+    if (!listEl) return;
+
+    const tests  = MOCK_BANKS[key];
+    const scores = getMockScores();
+
+    // stats bar
+    const attempted = tests.filter(t => scores[t.id]).length;
+    const totalQs   = tests.reduce((s,t) => s + t.questions.length, 0);
+    const bestAvg   = tests.reduce((s,t) => {
+      return s + (scores[t.id] ? Math.round(scores[t.id].best / scores[t.id].total * 100) : 0);
+    }, 0) / tests.length;
+
+    statsEl.innerHTML = `
+      <div class="mock-stat-card">
+        <div class="mock-stat-num" style="color:var(--neon)">${tests.length}</div>
+        <div class="mock-stat-lbl">Tests</div>
+      </div>
+      <div class="mock-stat-card">
+        <div class="mock-stat-num" style="color:var(--amber)">${attempted}</div>
+        <div class="mock-stat-lbl">Attempted</div>
+      </div>
+      <div class="mock-stat-card">
+        <div class="mock-stat-num" style="color:var(--purple)">${totalQs}</div>
+        <div class="mock-stat-lbl">Questions</div>
+      </div>
+      <div class="mock-stat-card">
+        <div class="mock-stat-num" style="color:var(--green)">${attempted ? Math.round(bestAvg) + '%' : '—'}</div>
+        <div class="mock-stat-lbl">Avg Best</div>
+      </div>`;
+
+    // test cards
+    listEl.innerHTML = tests.map(t => {
+      const sc   = scores[t.id];
+      const pct  = sc ? Math.round(sc.best / sc.total * 100) : null;
+      const pctColor = pct === null ? 'var(--text-dim)' : pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--red)';
+      return `
+        <div class="mock-test-card">
+          <div class="mock-test-icon" style="background:${t.color}22;color:${t.color};box-shadow:0 0 10px ${t.color}44">${t.icon}</div>
+          <div class="mock-test-info">
+            <div class="mock-test-name">${t.board} — ${t.subject}</div>
+            <div class="mock-test-meta">
+              <span>❓ ${t.questions.length} questions</span>
+              <span>⏱ ${t.time} min</span>
+              <span>📊 MCQ</span>
+              ${sc ? `<span>🔁 ${sc.attempts} attempt${sc.attempts>1?'s':''}</span>` : ''}
+            </div>
+          </div>
+          <div class="mock-test-score">
+            ${sc
+              ? `<div class="mock-score-num" style="color:${pctColor}">${sc.best}/${sc.total}</div>
+                 <div class="mock-score-lbl">best score</div>
+                 <div style="font-size:.68rem;color:var(--text-dim);margin-top:1px">${pct}%</div>`
+              : `<div style="font-size:.8rem;color:var(--text-dim);font-weight:600">Not taken</div>`}
+          </div>
+          <div class="mock-test-actions">
+            <button class="btn btn-primary btn-sm" onclick="startMock('${key}','${t.id}')">▶ Start Test</button>
+            ${sc ? `<button class="btn btn-ghost btn-sm" onclick="startMock('${key}','${t.id}')">🔄 Retry</button>` : ''}
+          </div>
+        </div>`;
+    }).join('');
+  });
+}
+
+/* ── Panel switcher ── */
+function switchMock(btn, key) {
+  document.querySelectorAll('[data-mock]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.mock-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('mock-'+key).classList.add('active');
+}
+
+/* ── Active test state ── */
+let _activeTest   = null;
+let _userAnswers  = [];
+let _timerSecs    = 0;
+let _timerHandle  = null;
+let _testKey      = '';
+
+function startMock(boardKey, testId) {
+  const test = MOCK_BANKS[boardKey].find(t => t.id === testId);
+  if (!test) return;
+  _activeTest  = test;
+  _testKey     = boardKey;
+  _userAnswers = new Array(test.questions.length).fill(null);
+  _timerSecs   = test.time * 60;
+
+  const el = document.getElementById('mock-screen');
+  el.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  document.getElementById('ms-badge').textContent  = test.board;
+  document.getElementById('ms-badge').className     = 'mock-exam-badge badge ' +
+    (boardKey === 'mht' ? 'badge-green' : 'badge-amber');
+  document.getElementById('ms-title').textContent  = test.subject + ' Mock Test';
+
+  renderMockQuestions();
+  renderQNav();
+  startTimer();
+}
+
+function renderMockQuestions() {
+  const qPanel = document.getElementById('ms-questions');
+  if (!qPanel || !_activeTest) return;
+  qPanel.innerHTML = _activeTest.questions.map((q, i) => `
+    <div class="mock-q-card" id="qcard-${i}">
+      <div class="mock-q-num">Question ${i+1} of ${_activeTest.questions.length}</div>
+      <div class="mock-q-text">${q.q}</div>
+      <div class="mock-options">
+        ${['A','B','C','D'].map((ltr, oi) => `
+          <button class="mock-option ${_userAnswers[i]===oi?'selected':''}"
+                  onclick="pickAnswer(${i},${oi})">
+            <span class="mock-opt-letter">${ltr}</span>
+            ${q.opts[oi]}
+          </button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function pickAnswer(qi, oi) {
+  _userAnswers[qi] = oi;
+  // update just this card's options
+  const card = document.getElementById('qcard-'+qi);
+  if (card) {
+    card.querySelectorAll('.mock-option').forEach((btn, idx) => {
+      btn.classList.toggle('selected', idx === oi);
+    });
+  }
+  renderQNav();
+}
+
+function renderQNav() {
+  const grid = document.getElementById('ms-q-grid');
+  if (!grid || !_activeTest) return;
+  grid.innerHTML = _activeTest.questions.map((_, i) => {
+    const cls = _userAnswers[i] !== null ? 'nav-done' : '';
+    return `<button class="mock-q-nav-btn ${cls}" onclick="scrollToQ(${i})">${i+1}</button>`;
+  }).join('');
+}
+
+function scrollToQ(i) {
+  document.getElementById('qcard-'+i)?.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+function startTimer() {
+  if (_timerHandle) clearInterval(_timerHandle);
+  updateTimerDisplay();
+  _timerHandle = setInterval(() => {
+    _timerSecs--;
+    updateTimerDisplay();
+    if (_timerSecs <= 0) { clearInterval(_timerHandle); submitMock(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('ms-timer');
+  if (!el) return;
+  const m = Math.floor(_timerSecs / 60);
+  const s = _timerSecs % 60;
+  el.textContent = pad(m) + ':' + pad(s);
+  const box = el.closest('.mock-timer-box');
+  if (box) box.classList.toggle('urgent', _timerSecs <= 300);
+}
+
+function submitMock() {
+  if (_timerHandle) { clearInterval(_timerHandle); _timerHandle = null; }
+  const test = _activeTest;
+  if (!test) return;
+
+  let correct = 0, wrong = 0, skipped = 0;
+  test.questions.forEach((q, i) => {
+    if (_userAnswers[i] === null) skipped++;
+    else if (_userAnswers[i] === q.ans) correct++;
+    else wrong++;
+  });
+
+  const timeTaken = test.time * 60 - _timerSecs;
+  saveMockScore(test.id, correct, test.questions.length, timeTaken);
+
+  // close test screen
+  document.getElementById('mock-screen').classList.add('hidden');
+  document.body.style.overflow = '';
+
+  // build result
+  showResult(test, correct, wrong, skipped, timeTaken);
+}
+
+function showResult(test, correct, wrong, skipped, timeSecs) {
+  const pct = Math.round(correct / test.questions.length * 100);
+  const pctColor = pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--red)';
+  const grade = pct >= 90 ? '🏆 Excellent!' : pct >= 70 ? '🎉 Good Job!' : pct >= 40 ? '📚 Keep Practising' : '💪 Needs Work';
+  const mm = Math.floor(timeSecs/60), ss = timeSecs%60;
+
+  document.getElementById('rs-top').innerHTML = `
+    <div style="font-size:2rem;margin-bottom:6px">${grade}</div>
+    <div class="result-score-big" style="color:${pctColor}">${correct}<span style="font-size:1.8rem;color:var(--text-muted)">/${test.questions.length}</span></div>
+    <div class="result-score-label">${test.board} · ${test.subject}</div>
+    <div style="margin-top:12px">
+      <div class="prog-bg" style="max-width:280px;margin:0 auto;height:10px">
+        <div class="prog-fill" style="width:${pct}%;background:linear-gradient(90deg,${pctColor},${pctColor}bb)"></div>
+      </div>
+      <div style="font-size:.8rem;color:${pctColor};font-weight:700;margin-top:4px">${pct}%</div>
+    </div>`;
+
+  document.getElementById('rs-breakdown').innerHTML = `
+    <div class="rb-card"><div class="rb-num" style="color:var(--green)">${correct}</div><div class="rb-lbl">Correct</div></div>
+    <div class="rb-card"><div class="rb-num" style="color:var(--red)">${wrong}</div><div class="rb-lbl">Wrong</div></div>
+    <div class="rb-card"><div class="rb-num" style="color:var(--amber)">${skipped}</div><div class="rb-lbl">Skipped</div></div>
+    <div class="rb-card"><div class="rb-num" style="color:var(--neon)">${pad(mm)}:${pad(ss)}</div><div class="rb-lbl">Time</div></div>`;
+
+  // answer review — only wrong/skipped
+  const wrongItems = test.questions.map((q,i) => ({q,i,ua:_userAnswers[i]}))
+    .filter(({q,ua}) => ua === null || ua !== q.ans);
+
+  const reviewHTML = wrongItems.length === 0
+    ? `<div style="text-align:center;padding:16px;color:var(--green);font-weight:700">🎯 Perfect score! All correct.</div>`
+    : wrongItems.slice(0,8).map(({q,i,ua}) => `
+        <div class="rr-item">
+          <div class="rr-q">Q${i+1}. ${q.q}</div>
+          <div class="rr-your">✗ Your answer: ${ua === null ? 'Skipped' : q.opts[ua]}</div>
+          <div class="rr-correct">✓ Correct: ${q.opts[q.ans]}</div>
+        </div>`).join('');
+
+  document.getElementById('rs-review').innerHTML = `
+    <div class="result-review-title"><span class="dot"></span> Answer Review ${wrongItems.length > 8 ? '(showing 8)' : ''}</div>
+    ${reviewHTML}`;
+
+  document.getElementById('result-screen').classList.remove('hidden');
+}
+
+function retryMock() {
+  document.getElementById('result-screen').classList.add('hidden');
+  startMock(_testKey, _activeTest.id);
+}
+
+function closeResult() {
+  document.getElementById('result-screen').classList.add('hidden');
+  renderMock();
+}
+
+/* ══════════════════════════════════════
+   BOOT
+══════════════════════════════════════ */
+(function boot() {
+  renderToday();
+  tickHero();
+  tickStrip();
+  buildSyllabus();
+  loadEPDates();
+})();
+</script>
+</body>
+</html>
